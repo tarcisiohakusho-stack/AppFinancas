@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Finanças Pro v5.1</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            padding-bottom: 40px; 
+        }
+        
+        /* Header & Top Nav */
+        header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px 8px 16px; }
+        header h1 { font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
+        .filter-controls { display: flex; gap: 6px; align-items: center; }
+        .filter-select, .month-filter { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 8px; border-radius: 8px; font-size: 0.85rem; }
+
+        /* Abas com Radio CSS Puro */
+        .tab-radio { display: none; }
+        
+        .top-nav {
+            display: flex;
+            width: 100%;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+        }
+        .nav-item {
+            flex: 1;
+            color: var(--text-muted);
+            padding: 10px 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            user-select: none;
+        }
+        .nav-icon { font-size: 1.2rem; }
+
+        /* Container & Views */
+        .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+        .view { display: none; }
+
+        #radio-home:checked ~ header label[for="radio-home"],
+        #radio-cards:checked ~ header label[for="radio-cards"],
+        #radio-goals:checked ~ header label[for="radio-goals"],
+        #radio-settings:checked ~ header label[for="radio-settings"] {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        #radio-home:checked ~ .container #view-home,
+        #radio-cards:checked ~ .container #view-cards,
+        #radio-goals:checked ~ .container #view-goals,
+        #radio-settings:checked ~ .container #view-settings {
+            display: block;
+        }
+
+        .js-warning {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #ef4444;
+            line-height: 1.4;
+        }
+
+        /* Cards */
+        .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .big-number { font-size: 1.75rem; font-weight: 800; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-primary { color: var(--primary); }
+
+        /* Forms */
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+        input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+        
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+        .btn:active { opacity: 0.8; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: #0f172a; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 8px; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 6px; }
+
+        /* Lists & Badges */
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+        .list-item:last-child { border-bottom: none; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h4 { font-size: 0.95rem; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-info span { font-size: 0.75rem; color: var(--text-muted); display: block; }
+        .badge { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; color: var(--text-muted); margin-right: 4px; }
+        .item-actions { display: flex; align-items: center; gap: 4px; }
+        .item-amount { font-weight: 700; text-align: right; font-size: 0.95rem; white-space: nowrap; }
+        .icon-btn { background: none; border: none; font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 6px; }
+        .edit-btn { color: var(--primary); }
+        .delete-btn { color: var(--danger); font-size: 1.2rem; }
+
+        /* Progress Bars & Categories */
+        .progress-bg { background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+        .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+        .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; font-size: 0.85rem; margin: 4px; }
+        .cat-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- CONTROLES DE ABA EM CSS PURO -->
+    <input type="radio" name="app-tabs" id="radio-home" class="tab-radio" checked>
+    <input type="radio" name="app-tabs" id="radio-cards" class="tab-radio">
+    <input type="radio" name="app-tabs" id="radio-goals" class="tab-radio">
+    <input type="radio" name="app-tabs" id="radio-settings" class="tab-radio">
+
+    <div id="js-check-banner" class="js-warning">
+        ⚠️ <strong>Atenção:</strong> Você abriu este arquivo pelo Visualizador de HTML do Android (que bloqueia botões e salvamento). Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolha <strong>"Abrir no navegador" / "Chrome"</strong>.
+    </div>
+
+    <header>
+        <div class="header-top">
+            <h1>Finanças Pro</h1>
+            <div class="filter-controls">
+                <select id="filterMode" class="filter-select" onchange="handleFilterModeChange()">
+                    <option value="month">Mês</option>
+                    <option value="last12">Últimos 12m</option>
+                    <option value="year">Ano</option>
+                    <option value="all">Tudo</option>
+                </select>
+                <input type="month" id="globalMonth" class="month-filter" onchange="renderAll()">
+                <select id="globalYear" class="filter-select" style="display:none;" onchange="renderAll()"></select>
+            </div>
+        </div>
+
+        <nav class="top-nav">
+            <label for="radio-home" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Início</span>
+            </label>
+            <label for="radio-cards" class="nav-item">
+                <span class="nav-icon">💳</span>
+                <span>Cartões</span>
+            </label>
+            <label for="radio-goals" class="nav-item">
+                <span class="nav-icon">🎯</span>
+                <span>Metas</span>
+            </label>
+            <label for="radio-settings" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </label>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <!-- VIEW 1: RESUMO & LANÇAMENTOS -->
+        <div id="view-home" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Saldo Acumulado (Conta/Dinheiro)</span>
+                </div>
+                <div class="big-number" id="dash-balance">R$ 0,00</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Considera todos os lançamentos, independente do filtro.</div>
+            </div>
+
+            <div class="grid-3">
+                <div class="card" style="padding: 12px;">
+                    <div class="card-title" style="font-size:0.7rem;">Ganhos</div>
+                    <div class="big-number text-success" style="font-size: 1.05rem;" id="dash-income">R$ 0,00</div>
+                </div>
+                <div class="card" style="padding: 12px;">
+                    <div class="card-title" style="font-size:0.7rem;">À Vista/Déb</div>
+                    <div class="big-number text-danger" style="font-size: 1.05rem;" id="dash-expense">R$ 0,00</div>
+                </div>
+                <div class="card" style="padding: 12px;">
+                    <div class="card-title" style="font-size:0.7rem;">Crédito</div>
+                    <div class="big-number text-warning" style="font-size: 1.05rem;" id="dash-credit">R$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- FORMULÁRIO DE LANÇAMENTO / EDIÇÃO -->
+            <div class="card" id="tx-form-card">
+                <div class="card-header">
+                    <span class="card-title" id="form-title">Novo Lançamento</span>
+                    <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-sm" style="display:none; margin:0;" onclick="cancelEdit()">Cancelar Edição</button>
+                </div>
+                <form id="tx-form" onsubmit="saveTransaction(event)">
+                    <input type="hidden" id="edit-tx-id">
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="tx-type" onchange="toggleCreditFields()">
+                                <option value="expense">Gasto (Débito/Pix)</option>
+                                <option value="credit">Gasto no Crédito</option>
+                                <option value="income">Ganho / Receita</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Total (R$)</label>
+                            <input type="number" id="tx-amount" step="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <div id="credit-fields" style="display:none;">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Qual Cartão?</label>
+                                <select id="tx-card"></select>
+                            </div>
+                            <div class="form-group" id="installments-group">
+                                <label>Parcelas</label>
+                                <input type="number" id="tx-installments" min="1" max="48" value="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <select id="tx-category"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Data</label>
+                            <input type="date" id="tx-date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <input type="text" id="tx-desc" placeholder="Ex: Mercado, Salário, Uber..." required>
+                    </div>
+
+                    <button type="submit" id="submit-tx-btn" class="btn btn-primary">Adicionar Lançamento</button>
+                </form>
+            </div>
+
+            <!-- RESUMO POR CATEGORIA -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Gastos por Categoria (Período)</span>
+                </div>
+                <div id="category-breakdown"></div>
+            </div>
+
+            <!-- LISTA DE MOVIMENTAÇÕES -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Movimentações do Período</span>
+                    <span id="tx-count" style="font-size:0.75rem; color:var(--text-muted);">0 itens</span>
+                </div>
+                <div id="tx-list"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: CARTÕES DE CRÉDITO -->
+        <div id="view-cards" class="view">
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Cadastrar Novo Cartão</div>
+                <form onsubmit="addCard(event)">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Nome do Cartão</label>
+                            <input type="text" id="card-name" placeholder="Ex: Nubank, Itaú" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Limite (R$)</label>
+                            <input type="number" id="card-limit" step="0.01" placeholder="5000.00" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Dia do Vencimento</label>
+                        <input type="number" id="card-due" min="1" max="31" placeholder="Ex: 10" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Salvar Cartão</button>
+                </form>
+            </div>
+
+            <div id="cards-list"></div>
+        </div>
+
+        <!-- VIEW 3: METAS DE INVESTIMENTO -->
+        <div id="view-goals" class="view">
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Nova Meta de Investimento</div>
+                <form onsubmit="addGoal(event)">
+                    <div class="form-group">
+                        <label>Objetivo</label>
+                        <input type="text" id="goal-name" placeholder="Ex: Reserva de Emergência, Viagem" required>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Valor Alvo (R$)</label>
+                            <input type="number" id="goal-target" step="0.01" placeholder="10000.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Já Guardado (R$)</label>
+                            <input type="number" id="goal-current" step="0.01" value="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Criar Meta</button>
+                </form>
+            </div>
+
+            <div id="goals-list"></div>
+        </div>
+
+        <!-- VIEW 4: AJUSTES, CATEGORIAS & BACKUP -->
+        <div id="view-settings" class="view">
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Gerenciar Categorias</div>
+                <form onsubmit="addCategory(event)" style="display:flex; gap:8px; margin-bottom:12px;">
+                    <input type="text" id="new-cat-name" placeholder="Nova categoria (ex: Pets)" required>
+                    <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Adicionar</button>
+                </form>
+                <div id="categories-manager"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Exportar Planilha & Backup</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+                    Exporte seus lançamentos para abrir no Excel/Google Planilhas ou salve um backup completo do app.
+                </p>
+                <button type="button" class="btn btn-success" style="margin-bottom:8px;" onclick="exportCSV()">📊 Exportar Planilha (CSV / Excel)</button>
+                <button type="button" class="btn btn-primary" onclick="exportData()">📥 Baixar Backup Completo (JSON)</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('import-file').click()">📤 Restaurar Backup (JSON)</button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Oculta o banner de aviso automaticamente quando o JavaScript está rodando normalmente
+        var banner = document.getElementById('js-check-banner');
+        if (banner) banner.style.display = 'none';
+
+        const DEFAULT_CATEGORIES = [
+            'Alimentação', 'Moradia', 'Transporte', 'Lazer', 
+            'Saúde', 'Assinaturas', 'Compras', 'Salário', 'Investimentos', 'Outros'
+        ];
+
+        let db = {
+            transactions: [],
+            cards: [],
+            goals: [],
+            categories: [...DEFAULT_CATEGORIES]
+        };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem('financas_pro_db'));
+            if (saved && typeof saved === 'object') {
+                db.transactions = Array.isArray(saved.transactions) ? saved.transactions : [];
+                db.cards = Array.isArray(saved.cards) ? saved.cards : [];
+                db.goals = Array.isArray(saved.goals) ? saved.goals : [];
+                db.categories = (Array.isArray(saved.categories) && saved.categories.length > 0) 
+                    ? saved.categories 
+                    : [...DEFAULT_CATEGORIES];
+            }
+        } catch (err) {}
+
+        function saveDB() {
+            try {
+                localStorage.setItem('financas_pro_db', JSON.stringify(db));
+            } catch (e) {}
+            renderAll();
+        }
+
+        function initApp() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            
+            document.getElementById('globalMonth').value = `${yyyy}-${mm}`;
+            document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
+            populateYearSelect();
+            renderAll();
+        }
+
+        function populateYearSelect() {
+            const yearSelect = document.getElementById('globalYear');
+            const currentYear = new Date().getFullYear();
+            const years = new Set([currentYear, currentYear - 1, currentYear + 1]);
+            db.transactions.forEach(t => {
+                if (t.date) years.add(parseInt(t.date.slice(0, 4)));
+            });
+            const sortedYears = Array.from(years).sort((a, b) => b - a);
+            const prevVal = yearSelect.value || currentYear;
+            yearSelect.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+            yearSelect.value = sortedYears.includes(parseInt(prevVal)) ? prevVal : currentYear;
+        }
+
+        function handleFilterModeChange() {
+            const mode = document.getElementById('filterMode').value;
+            document.getElementById('globalMonth').style.display = mode === 'month' ? 'inline-block' : 'none';
+            document.getElementById('globalYear').style.display = mode === 'year' ? 'inline-block' : 'none';
+            renderAll();
+        }
+
+        function getFilteredTransactions() {
+            const mode = document.getElementById('filterMode').value;
+            if (mode === 'all') return db.transactions;
+
+            if (mode === 'month') {
+                const selectedMonth = document.getElementById('globalMonth').value;
+                return db.transactions.filter(t => t.date && t.date.startsWith(selectedMonth));
+            }
+
+            if (mode === 'year') {
+                const selectedYear = document.getElementById('globalYear').value;
+                return db.transactions.filter(t => t.date && t.date.startsWith(selectedYear));
+            }
+
+            if (mode === 'last12') {
+                const now = new Date();
+                const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+                const cutoff = `${past.getFullYear()}-${String(past.getMonth() + 1).padStart(2, '0')}-01`;
+                return db.transactions.filter(t => t.date && t.date >= cutoff);
+            }
+            return db.transactions;
+        }
+
+        function formatMoney(val) {
+            return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function toggleCreditFields() {
+            const type = document.getElementById('tx-type').value;
+            const isEditing = Boolean(document.getElementById('edit-tx-id').value);
+            document.getElementById('credit-fields').style.display = type === 'credit' ? 'block' : 'none';
+            document.getElementById('installments-group').style.display = (type === 'credit' && !isEditing) ? 'block' : 'none';
+            if (type !== 'credit') {
+                document.getElementById('tx-installments').value = '1';
+            }
+        }
+
+        function addCategory(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-cat-name');
+            const name = input.value.trim();
+            if (name && !db.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+                db.categories.push(name);
+                input.value = '';
+                saveDB();
+            } else {
+                alert('Categoria já existe ou nome inválido.');
+            }
+        }
+
+        function deleteCategory(name) {
+            if (db.categories.length <= 1) {
+                alert('Você precisa manter pelo menos uma categoria.');
+                return;
+            }
+            const inUse = db.transactions.some(t => t.category === name);
+            const msg = inUse
+                ? `Remover a categoria "${name}"? Os lançamentos que usam essa categoria serão movidos para "Outros".`
+                : `Remover a categoria "${name}"?`;
+            if (confirm(msg)) {
+                db.categories = db.categories.filter(c => c !== name);
+                if (!db.categories.includes('Outros')) db.categories.push('Outros');
+                db.transactions.forEach(t => { if (t.category === name) t.category = 'Outros'; });
+                saveDB();
+            }
+        }
+
+        function addMonthsToDate(dateStr, monthsToAdd) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const targetDate = new Date(y, (m - 1) + monthsToAdd, 1);
+            const maxDays = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0).getDate();
+            const finalDay = Math.min(d, maxDays);
+            return `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(finalDay).padStart(2, '0')}`;
+        }
+
+        function saveTransaction(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-tx-id').value;
+            const type = document.getElementById('tx-type').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const desc = document.getElementById('tx-desc').value.trim();
+            const date = document.getElementById('tx-date').value;
+            const category = document.getElementById('tx-category').value;
+            const cardId = type === 'credit' ? document.getElementById('tx-card').value : null;
+            const installments = type === 'credit' ? Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1) : 1;
+
+            if (isNaN(amount) || amount <= 0) {
+                alert('Informe um valor válido maior que zero.');
+                return;
+            }
+
+            if (type === 'credit' && !cardId) {
+                alert('Cadastre um cartão na aba Cartões primeiro!');
+                return;
+            }
+
+            if (editId) {
+                const idx = db.transactions.findIndex(t => t.id == editId);
+                if (idx !== -1) {
+                    const original = db.transactions[idx];
+                    db.transactions[idx] = {
+                        ...original,
+                        type, amount, desc, date, category, cardId
+                    };
+                }
+                cancelEdit();
+            } else {
+                if (type === 'credit' && installments > 1) {
+                    const partAmount = Number((amount / installments).toFixed(2));
+                    const diff = Number((amount - (partAmount * installments)).toFixed(2));
+                    const groupId = Date.now();
+
+                    for (let i = 0; i < installments; i++) {
+                        const finalVal = i === 0 ? Number((partAmount + diff).toFixed(2)) : partAmount;
+                        db.transactions.push({
+                            id: groupId + i,
+                            groupId,
+                            type,
+                            amount: finalVal,
+                            desc: `${desc} (${i + 1}/${installments})`,
+                            date: addMonthsToDate(date, i),
+                            category,
+                            cardId
+                        });
+                    }
+                } else {
+                    db.transactions.push({
+                        id: Date.now(),
+                        type, amount, desc, date, category, cardId
+                    });
+                }
+                document.getElementById('tx-amount').value = '';
+                document.getElementById('tx-desc').value = '';
+                document.getElementById('tx-installments').value = '1';
+            }
+
+            populateYearSelect();
+            saveDB();
+        }
+
+        function editTx(id) {
+            const tx = db.transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            document.getElementById('edit-tx-id').value = tx.id;
+            document.getElementById('tx-type').value = tx.type;
+            document.getElementById('tx-amount').value = tx.amount;
+            document.getElementById('tx-desc').value = tx.desc;
+            document.getElementById('tx-date').value = tx.date;
+
+            const catSel = document.getElementById('tx-category');
+            if (tx.category && db.categories.includes(tx.category)) {
+                catSel.value = tx.category;
+            } else if (tx.category) {
+                catSel.value = db.categories.includes('Outros') ? 'Outros' : db.categories[0];
+            }
+
+            if (tx.cardId) {
+                const cardSel = document.getElementById('tx-card');
+                if (db.cards.some(c => c.id === tx.cardId)) cardSel.value = tx.cardId;
+            }
+
+            toggleCreditFields();
+
+            document.getElementById('form-title').innerText = '✏️ Editando Lançamento';
+            document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+            const btn = document.getElementById('submit-tx-btn');
+            btn.innerText = 'Salvar Alterações';
+            btn.className = 'btn btn-warning';
+
+            document.getElementById('tx-form-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            document.getElementById('edit-tx-id').value = '';
+            document.getElementById('tx-form').reset();
+            const today = new Date();
+            document.getElementById('tx-date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            toggleCreditFields();
+
+            document.getElementById('form-title').innerText = 'Novo Lançamento';
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+            const btn = document.getElementById('submit-tx-btn');
+            btn.innerText = 'Adicionar Lançamento';
+            btn.className = 'btn btn-primary';
+        }
+
+        function deleteTx(id) {
+            if(confirm('Apagar este lançamento?')) {
+                if (document.getElementById('edit-tx-id').value == id) cancelEdit();
+                db.transactions = db.transactions.filter(t => t.id !== id);
+                saveDB();
+            }
+        }
+
+        function addCard(e) {
+            e.preventDefault();
+            const name = document.getElementById('card-name').value.trim();
+            const limit = parseFloat(document.getElementById('card-limit').value);
+            const due = document.getElementById('card-due').value;
+
+            if (isNaN(limit) || limit <= 0) {
+                alert('Informe um limite válido.');
+                return;
+            }
+
+            db.cards.push({ id: Date.now().toString(), name, limit, due });
+            e.target.reset();
+            saveDB();
+        }
+
+        function deleteCard(id) {
+            if(confirm('Excluir este cartão? Os lançamentos no crédito deste cartão continuarão existindo, mas sem cartão vinculado.')) {
+                db.cards = db.cards.filter(c => c.id !== id);
+                db.transactions.forEach(t => { if (t.cardId === id) t.cardId = null; });
+                saveDB();
+            }
+        }
+
+        function addGoal(e) {
+            e.preventDefault();
+            const name = document.getElementById('goal-name').value.trim();
+            const target = parseFloat(document.getElementById('goal-target').value);
+            const current = parseFloat(document.getElementById('goal-current').value);
+
+            if (isNaN(target) || target <= 0) {
+                alert('Informe um valor alvo válido.');
+                return;
+            }
+
+            db.goals.push({ id: Date.now(), name, target, current: isNaN(current) ? 0 : current });
+            e.target.reset();
+            saveDB();
+        }
+
+        function updateGoal(id) {
+            const val = parseFloat(prompt('Quanto deseja adicionar a esta meta? (Use sinal de - para retirar)'));
+            if (!isNaN(val)) {
+                const goal = db.goals.find(g => g.id === id);
+                if (goal) {
+                    goal.current = Math.max(0, goal.current + val);
+                    saveDB();
+                }
+            }
+        }
+
+        function deleteGoal(id) {
+            if(confirm('Excluir esta meta?')) {
+                db.goals = db.goals.filter(g => g.id !== id);
+                saveDB();
+            }
+        }
+
+        function renderAll() {
+            const filteredTxs = getFilteredTransactions();
+            const filterMode = document.getElementById('filterMode').value;
+            
+            const catSelect = document.getElementById('tx-category');
+            const currentCat = catSelect.value;
+            catSelect.innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (db.categories.includes(currentCat)) catSelect.value = currentCat;
+
+            const catManager = document.getElementById('categories-manager');
+            catManager.innerHTML = db.categories.map(c => {
+                const safe = String(c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const attr = String(c).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                return `<span class="cat-chip">${safe}<button type="button" data-cat="${attr}" onclick="deleteCategory(this.dataset.cat)">×</button></span>`;
+            }).join('');
+
+            let income = 0, expense = 0, credit = 0;
+            const catTotals = {};
+
+            filteredTxs.forEach(t => {
+                if (t.type === 'income') income += t.amount;
+                if (t.type === 'expense') expense += t.amount;
+                if (t.type === 'credit') credit += t.amount;
+
+                if (t.type === 'expense' || t.type === 'credit') {
+                    const cat = t.category || 'Outros';
+                    catTotals[cat] = (catTotals[cat] || 0) + t.amount;
+                }
+            });
+
+            let totalBalance = 0;
+            db.transactions.forEach(t => {
+                if (t.type === 'income') totalBalance += t.amount;
+                if (t.type === 'expense') totalBalance -= t.amount;
+            });
+
+            document.getElementById('dash-balance').innerText = formatMoney(totalBalance);
+            document.getElementById('dash-income').innerText = formatMoney(income);
+            document.getElementById('dash-expense').innerText = formatMoney(expense);
+            document.getElementById('dash-credit').innerText = formatMoney(credit);
+
+            const catBreakdown = document.getElementById('category-breakdown');
+            const totalSpent = expense + credit;
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            if (sortedCats.length === 0) {
+                catBreakdown.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Sem gastos registrados no período.</p>';
+            } else {
+                catBreakdown.innerHTML = sortedCats.map(([cat, val]) => {
+                    const pct = totalSpent > 0 ? (val / totalSpent) * 100 : 0;
+                    const safe = String(cat).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `
+                        <div style="margin-bottom: 10px;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                                <span>${safe}</span>
+                                <span><strong>${formatMoney(val)}</strong> <span style="color:var(--text-muted)">(${pct.toFixed(0)}%)</span></span>
+                            </div>
+                            <div class="progress-bg">
+                                <div class="progress-fill" style="width:${pct}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('tx-count').innerText = `${filteredTxs.length} ${filteredTxs.length === 1 ? 'item' : 'itens'}`;
+            const txList = document.getElementById('tx-list');
+            
+            if (filteredTxs.length === 0) {
+                txList.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Nenhum lançamento neste período.</p>';
+            } else {
+                const sortedTxs = [...filteredTxs].sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+                const html = sortedTxs.map(t => {
+                    const isInc = t.type === 'income';
+                    const isCred = t.type === 'credit';
+                    const cardObj = isCred ? db.cards.find(c => c.id === t.cardId) : null;
+                    const cardName = cardObj ? cardObj.name : (isCred ? 'Cartão' : '');
+                    const catBadge = t.category ? `<span class="badge">${String(t.category).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
+                    const descSafe = String(t.desc || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    return `
+                        <div class="list-item">
+                            <div class="item-info">
+                                <h4>${descSafe}</h4>
+                                <span>${catBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
+                            </div>
+                            <div class="item-actions">
+                                <div class="item-amount ${isInc ? 'text-success' : (isCred ? 'text-warning' : 'text-danger')}">
+                                    ${isInc ? '+' : '-'} ${formatMoney(t.amount)}
+                                </div>
+                                <button type="button" class="icon-btn edit-btn" title="Editar" onclick="editTx(${t.id})">✏️</button>
+                                <button type="button" class="icon-btn delete-btn" title="Excluir" onclick="deleteTx(${t.id})">×</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                txList.innerHTML = html;
+            }
+
+            const cardSelect = document.getElementById('tx-card');
+            const cardsList = document.getElementById('cards-list');
+            const prevCard = cardSelect.value;
+            cardSelect.innerHTML = '';
+            cardsList.innerHTML = '';
+
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            const refMonth = filterMode === 'month' ? document.getElementById('globalMonth').value : currentMonth;
+
+            db.cards.forEach(c => {
+                cardSelect.innerHTML += `<option value="${c.id}">${String(c.name).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`;
+                
+                const invoice = db.transactions
+                    .filter(t => t.type === 'credit' && t.cardId === c.id && t.date && t.date.startsWith(refMonth))
+                    .reduce((acc, cur) => acc + cur.amount, 0);
+
+                const committedLimit = db.transactions
+                    .filter(t => t.type === 'credit' && t.cardId === c.id && t.date && t.date.slice(0, 7) >= currentMonth)
+                    .reduce((acc, cur) => acc + cur.amount, 0);
+
+                const availableLimit = Math.max(0, c.limit - committedLimit);
+                const pct = c.limit > 0 ? Math.min(100, (committedLimit / c.limit) * 100) : 0;
+                const nameSafe = String(c.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+                cardsList.innerHTML += `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>💳 ${nameSafe}</strong>
+                            <button type="button" class="icon-btn delete-btn" data-id="${c.id}" onclick="deleteCard(this.dataset.id)">×</button>
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Vence dia ${c.due}</div>
+                        <div style="margin-top:12px; display:flex; justify-content:space-between;">
+                            <span>Fatura (${refMonth}):</span>
+                            <strong class="text-warning">${formatMoney(invoice)}</strong>
+                        </div>
+                        <div style="margin-top:6px; display:flex; justify-content:space-between; font-size:0.85rem;">
+                            <span style="color:var(--text-muted);">Limite Comprometido:</span>
+                            <strong>${formatMoney(committedLimit)} (${pct.toFixed(0)}%)</strong>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width:${pct}%; background: ${pct > 85 ? 'var(--danger)' : 'var(--warning)'}"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+                            <span>Disponível: <strong class="text-success">${formatMoney(availableLimit)}</strong></span>
+                            <span>Total: ${formatMoney(c.limit)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            if (prevCard && db.cards.some(c => c.id === prevCard)) cardSelect.value = prevCard;
+
+            const goalsList = document.getElementById('goals-list');
+            goalsList.innerHTML = '';
+            db.goals.forEach(g => {
+                const pct = Math.min(100, (g.current / g.target) * 100);
+                const nameSafe = String(g.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                goalsList.innerHTML += `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>🎯 ${nameSafe}</strong>
+                            <div>
+                                <button type="button" class="btn btn-success btn-sm" onclick="updateGoal(${g.id})">+ Aporte</button>
+                                <button type="button" class="icon-btn delete-btn" onclick="deleteGoal(${g.id})">×</button>
+                            </div>
+                        </div>
+                        <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>${formatMoney(g.current)}</span>
+                            <span style="color:var(--text-muted)">Alvo: ${formatMoney(g.target)}</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width:${pct}%; background: var(--success)"></div>
+                        </div>
+                        <div style="font-size:0.75rem; color:var(--success); text-align:right; font-weight:bold;">
+                            ${pct.toFixed(1)}% concluído
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function exportCSV() {
+            if (!db.transactions.length) {
+                alert('Não há lançamentos para exportar.');
+                return;
+            }
+            const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor', 'Cartao'];
+            const rows = [...db.transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(t => {
+                    const tipoLabel = t.type === 'income' ? 'Ganho' : (t.type === 'credit' ? 'Credito' : 'Debito/Pix');
+                    const cardObj = t.cardId ? db.cards.find(c => c.id === t.cardId) : null;
+                    const cardName = cardObj ? cardObj.name : '';
+                    const descClean = `"${(t.desc || '').replace(/"/g, '""')}"`;
+                    const valFormatted = t.amount.toFixed(2).replace('.', ',');
+                    return [t.date, tipoLabel, t.category || 'Outros', descClean, valFormatted, cardName].join(';');
+                });
+
+            const csvContent = "\uFEFF" + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", url);
+            dlAnchor.setAttribute("download", `financas_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `backup_financas_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.transactions) && Array.isArray(imported.cards) && Array.isArray(imported.goals)) {
+                        if (!Array.isArray(imported.categories) || !imported.categories.length) {
+                            imported.categories = [...DEFAULT_CATEGORIES];
+                        }
+                        if (!imported.categories.includes('Outros')) imported.categories.push('Outros');
+                        db = imported;
+                        populateYearSelect();
+                        saveDB();
+                        alert('Backup restaurado com sucesso!');
+                    } else {
+                        alert('Arquivo inválido.');
+                    }
+                } catch (err) {
+                    alert('Erro ao ler o arquivo.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
