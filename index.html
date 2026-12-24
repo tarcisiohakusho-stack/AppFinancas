@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
-    <title>Finanças Pro v5.1</title>
+    <title>Finanças Pro v5.2</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -18,92 +18,43 @@
             --border: #334155;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { 
-            background-color: var(--bg); 
-            color: var(--text); 
-            padding-bottom: 40px; 
-        }
-        
-        /* Header & Top Nav */
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
         header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
         .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px 8px 16px; }
         header h1 { font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
         .filter-controls { display: flex; gap: 6px; align-items: center; }
         .filter-select, .month-filter { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 8px; border-radius: 8px; font-size: 0.85rem; }
-
-        /* Abas com Radio CSS Puro */
         .tab-radio { display: none; }
-        
-        .top-nav {
-            display: flex;
-            width: 100%;
-            background: var(--card);
-            border-top: 1px solid var(--border);
-        }
-        .nav-item {
-            flex: 1;
-            color: var(--text-muted);
-            padding: 10px 4px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            user-select: none;
-        }
+        .top-nav { display: flex; width: 100%; background: var(--card); border-top: 1px solid var(--border); }
+        .nav-item { flex: 1; color: var(--text-muted); padding: 10px 4px; font-size: 0.8rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border-bottom: 3px solid transparent; user-select: none; }
         .nav-icon { font-size: 1.2rem; }
-
-        /* Container & Views */
         .container { padding: 16px; max-width: 600px; margin: 0 auto; }
         .view { display: none; }
-
         #radio-home:checked ~ header label[for="radio-home"],
         #radio-cards:checked ~ header label[for="radio-cards"],
         #radio-goals:checked ~ header label[for="radio-goals"],
         #radio-settings:checked ~ header label[for="radio-settings"] {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-            background: rgba(59, 130, 246, 0.12);
+            color: var(--primary); border-bottom-color: var(--primary); background: rgba(59, 130, 246, 0.12);
         }
-
         #radio-home:checked ~ .container #view-home,
         #radio-cards:checked ~ .container #view-cards,
         #radio-goals:checked ~ .container #view-goals,
-        #radio-settings:checked ~ .container #view-settings {
-            display: block;
-        }
-
-        .js-warning {
-            background: #7f1d1d;
-            color: #fecaca;
-            padding: 12px 16px;
-            font-size: 0.85rem;
-            border-bottom: 1px solid #ef4444;
-            line-height: 1.4;
-        }
-
-        /* Cards */
+        #radio-settings:checked ~ .container #view-settings { display: block; }
+        .js-warning { background: #7f1d1d; color: #fecaca; padding: 12px 16px; font-size: 0.85rem; border-bottom: 1px solid #ef4444; line-height: 1.4; }
         .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
         .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .card-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .big-number { font-size: 1.75rem; font-weight: 800; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        
         .text-success { color: var(--success); }
         .text-danger { color: var(--danger); }
         .text-warning { color: var(--warning); }
         .text-primary { color: var(--primary); }
-
-        /* Forms */
         .form-group { margin-bottom: 12px; }
         label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
         input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
         input:focus, select:focus { outline: none; border-color: var(--primary); }
-        
         .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
         .btn:active { opacity: 0.8; }
         .btn-primary { background: var(--primary); color: white; }
@@ -111,8 +62,7 @@
         .btn-warning { background: var(--warning); color: #0f172a; }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 8px; }
         .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 6px; }
-
-        /* Lists & Badges */
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
         .list-item:last-child { border-bottom: none; }
         .item-info { flex: 1; min-width: 0; }
@@ -124,24 +74,28 @@
         .icon-btn { background: none; border: none; font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 6px; }
         .edit-btn { color: var(--primary); }
         .delete-btn { color: var(--danger); font-size: 1.2rem; }
-
-        /* Progress Bars & Categories */
         .progress-bg { background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0; }
         .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
         .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; font-size: 0.85rem; margin: 4px; }
         .cat-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+        .preview-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .preview-row:last-child { border-bottom: none; }
+        .preview-row input[type="checkbox"] { width: auto; margin: 0; padding: 0; }
+        .preview-desc { flex: 1; min-width: 0; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .preview-desc small { display: block; color: var(--text-muted); font-size: 0.7rem; }
+        .preview-right { text-align: right; font-size: 0.8rem; }
+        .preview-right select { padding: 4px; font-size: 0.72rem; width: auto; margin-top: 3px; }
     </style>
 </head>
 <body>
 
-    <!-- CONTROLES DE ABA EM CSS PURO -->
     <input type="radio" name="app-tabs" id="radio-home" class="tab-radio" checked>
     <input type="radio" name="app-tabs" id="radio-cards" class="tab-radio">
     <input type="radio" name="app-tabs" id="radio-goals" class="tab-radio">
     <input type="radio" name="app-tabs" id="radio-settings" class="tab-radio">
 
     <div id="js-check-banner" class="js-warning">
-        ⚠️ <strong>Atenção:</strong> Você abriu este arquivo pelo Visualizador de HTML do Android (que bloqueia botões e salvamento). Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolha <strong>"Abrir no navegador" / "Chrome"</strong>.
+        ⚠️ <strong>Atenção:</strong> Você abriu este arquivo pelo Visualizador de HTML do Android. Toque nos <strong>3 pontinhos (⋮)</strong> e escolha <strong>"Abrir no navegador" / "Chrome"</strong>.
     </div>
 
     <header>
@@ -160,33 +114,18 @@
         </div>
 
         <nav class="top-nav">
-            <label for="radio-home" class="nav-item">
-                <span class="nav-icon">📊</span>
-                <span>Início</span>
-            </label>
-            <label for="radio-cards" class="nav-item">
-                <span class="nav-icon">💳</span>
-                <span>Cartões</span>
-            </label>
-            <label for="radio-goals" class="nav-item">
-                <span class="nav-icon">🎯</span>
-                <span>Metas</span>
-            </label>
-            <label for="radio-settings" class="nav-item">
-                <span class="nav-icon">⚙️</span>
-                <span>Ajustes</span>
-            </label>
+            <label for="radio-home" class="nav-item"><span class="nav-icon">📊</span><span>Início</span></label>
+            <label for="radio-cards" class="nav-item"><span class="nav-icon">💳</span><span>Cartões</span></label>
+            <label for="radio-goals" class="nav-item"><span class="nav-icon">🎯</span><span>Metas</span></label>
+            <label for="radio-settings" class="nav-item"><span class="nav-icon">⚙️</span><span>Ajustes</span></label>
         </nav>
     </header>
 
     <div class="container">
         
-        <!-- VIEW 1: RESUMO & LANÇAMENTOS -->
         <div id="view-home" class="view">
             <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Saldo Acumulado (Conta/Dinheiro)</span>
-                </div>
+                <div class="card-header"><span class="card-title">Saldo Acumulado (Conta/Dinheiro)</span></div>
                 <div class="big-number" id="dash-balance">R$ 0,00</div>
                 <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Considera todos os lançamentos, independente do filtro.</div>
             </div>
@@ -206,7 +145,6 @@
                 </div>
             </div>
 
-            <!-- FORMULÁRIO DE LANÇAMENTO / EDIÇÃO -->
             <div class="card" id="tx-form-card">
                 <div class="card-header">
                     <span class="card-title" id="form-title">Novo Lançamento</span>
@@ -214,7 +152,6 @@
                 </div>
                 <form id="tx-form" onsubmit="saveTransaction(event)">
                     <input type="hidden" id="edit-tx-id">
-                    
                     <div class="grid-2">
                         <div class="form-group">
                             <label>Tipo</label>
@@ -229,7 +166,6 @@
                             <input type="number" id="tx-amount" step="0.01" placeholder="0.00" required>
                         </div>
                     </div>
-
                     <div id="credit-fields" style="display:none;">
                         <div class="grid-2">
                             <div class="form-group">
@@ -242,7 +178,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="grid-2">
                         <div class="form-group">
                             <label>Categoria</label>
@@ -253,25 +188,19 @@
                             <input type="date" id="tx-date" required>
                         </div>
                     </div>
-
                     <div class="form-group">
                         <label>Descrição</label>
                         <input type="text" id="tx-desc" placeholder="Ex: Mercado, Salário, Uber..." required>
                     </div>
-
                     <button type="submit" id="submit-tx-btn" class="btn btn-primary">Adicionar Lançamento</button>
                 </form>
             </div>
 
-            <!-- RESUMO POR CATEGORIA -->
             <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Gastos por Categoria (Período)</span>
-                </div>
+                <div class="card-header"><span class="card-title">Gastos por Categoria (Período)</span></div>
                 <div id="category-breakdown"></div>
             </div>
 
-            <!-- LISTA DE MOVIMENTAÇÕES -->
             <div class="card">
                 <div class="card-header">
                     <span class="card-title">Movimentações do Período</span>
@@ -281,7 +210,6 @@
             </div>
         </div>
 
-        <!-- VIEW 2: CARTÕES DE CRÉDITO -->
         <div id="view-cards" class="view">
             <div class="card">
                 <div class="card-title" style="margin-bottom:10px;">Cadastrar Novo Cartão</div>
@@ -303,11 +231,9 @@
                     <button type="submit" class="btn btn-primary">Salvar Cartão</button>
                 </form>
             </div>
-
             <div id="cards-list"></div>
         </div>
 
-        <!-- VIEW 3: METAS DE INVESTIMENTO -->
         <div id="view-goals" class="view">
             <div class="card">
                 <div class="card-title" style="margin-bottom:10px;">Nova Meta de Investimento</div>
@@ -329,12 +255,20 @@
                     <button type="submit" class="btn btn-success">Criar Meta</button>
                 </form>
             </div>
-
             <div id="goals-list"></div>
         </div>
 
-        <!-- VIEW 4: AJUSTES, CATEGORIAS & BACKUP -->
         <div id="view-settings" class="view">
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Importar Extrato Bancário (CSV)</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+                    Importe o CSV do extrato do seu banco. Funciona com Santander, Nubank, Itaú, Inter, Bradesco e a maioria dos bancos brasileiros. Duplicatas são detectadas automaticamente.
+                </p>
+                <button type="button" class="btn btn-warning" onclick="document.getElementById('import-csv-file').click()">📥 Selecionar arquivo CSV</button>
+                <input type="file" id="import-csv-file" style="display:none" accept=".csv,text/csv" onchange="handleCSVImport(event)">
+                <div id="csv-preview" style="display:none;"></div>
+            </div>
+
             <div class="card">
                 <div class="card-title" style="margin-bottom:10px;">Gerenciar Categorias</div>
                 <form onsubmit="addCategory(event)" style="display:flex; gap:8px; margin-bottom:12px;">
@@ -359,7 +293,6 @@
     </div>
 
     <script>
-        // Oculta o banner de aviso automaticamente quando o JavaScript está rodando normalmente
         var banner = document.getElementById('js-check-banner');
         if (banner) banner.style.display = 'none';
 
@@ -388,9 +321,7 @@
         } catch (err) {}
 
         function saveDB() {
-            try {
-                localStorage.setItem('financas_pro_db', JSON.stringify(db));
-            } catch (e) {}
+            try { localStorage.setItem('financas_pro_db', JSON.stringify(db)); } catch (e) {}
             renderAll();
         }
 
@@ -399,7 +330,6 @@
             const yyyy = today.getFullYear();
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
-            
             document.getElementById('globalMonth').value = `${yyyy}-${mm}`;
             document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
             populateYearSelect();
@@ -429,17 +359,14 @@
         function getFilteredTransactions() {
             const mode = document.getElementById('filterMode').value;
             if (mode === 'all') return db.transactions;
-
             if (mode === 'month') {
                 const selectedMonth = document.getElementById('globalMonth').value;
                 return db.transactions.filter(t => t.date && t.date.startsWith(selectedMonth));
             }
-
             if (mode === 'year') {
                 const selectedYear = document.getElementById('globalYear').value;
                 return db.transactions.filter(t => t.date && t.date.startsWith(selectedYear));
             }
-
             if (mode === 'last12') {
                 const now = new Date();
                 const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
@@ -458,9 +385,7 @@
             const isEditing = Boolean(document.getElementById('edit-tx-id').value);
             document.getElementById('credit-fields').style.display = type === 'credit' ? 'block' : 'none';
             document.getElementById('installments-group').style.display = (type === 'credit' && !isEditing) ? 'block' : 'none';
-            if (type !== 'credit') {
-                document.getElementById('tx-installments').value = '1';
-            }
+            if (type !== 'credit') document.getElementById('tx-installments').value = '1';
         }
 
         function addCategory(e) {
@@ -512,24 +437,13 @@
             const cardId = type === 'credit' ? document.getElementById('tx-card').value : null;
             const installments = type === 'credit' ? Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1) : 1;
 
-            if (isNaN(amount) || amount <= 0) {
-                alert('Informe um valor válido maior que zero.');
-                return;
-            }
-
-            if (type === 'credit' && !cardId) {
-                alert('Cadastre um cartão na aba Cartões primeiro!');
-                return;
-            }
+            if (isNaN(amount) || amount <= 0) { alert('Informe um valor válido maior que zero.'); return; }
+            if (type === 'credit' && !cardId) { alert('Cadastre um cartão na aba Cartões primeiro!'); return; }
 
             if (editId) {
                 const idx = db.transactions.findIndex(t => t.id == editId);
                 if (idx !== -1) {
-                    const original = db.transactions[idx];
-                    db.transactions[idx] = {
-                        ...original,
-                        type, amount, desc, date, category, cardId
-                    };
+                    db.transactions[idx] = { ...db.transactions[idx], type, amount, desc, date, category, cardId };
                 }
                 cancelEdit();
             } else {
@@ -537,25 +451,16 @@
                     const partAmount = Number((amount / installments).toFixed(2));
                     const diff = Number((amount - (partAmount * installments)).toFixed(2));
                     const groupId = Date.now();
-
                     for (let i = 0; i < installments; i++) {
                         const finalVal = i === 0 ? Number((partAmount + diff).toFixed(2)) : partAmount;
                         db.transactions.push({
-                            id: groupId + i,
-                            groupId,
-                            type,
-                            amount: finalVal,
+                            id: groupId + i, groupId, type, amount: finalVal,
                             desc: `${desc} (${i + 1}/${installments})`,
-                            date: addMonthsToDate(date, i),
-                            category,
-                            cardId
+                            date: addMonthsToDate(date, i), category, cardId
                         });
                     }
                 } else {
-                    db.transactions.push({
-                        id: Date.now(),
-                        type, amount, desc, date, category, cardId
-                    });
+                    db.transactions.push({ id: Date.now(), type, amount, desc, date, category, cardId });
                 }
                 document.getElementById('tx-amount').value = '';
                 document.getElementById('tx-desc').value = '';
@@ -569,7 +474,6 @@
         function editTx(id) {
             const tx = db.transactions.find(t => t.id === id);
             if (!tx) return;
-
             document.getElementById('edit-tx-id').value = tx.id;
             document.getElementById('tx-type').value = tx.type;
             document.getElementById('tx-amount').value = tx.amount;
@@ -577,17 +481,13 @@
             document.getElementById('tx-date').value = tx.date;
 
             const catSel = document.getElementById('tx-category');
-            if (tx.category && db.categories.includes(tx.category)) {
-                catSel.value = tx.category;
-            } else if (tx.category) {
-                catSel.value = db.categories.includes('Outros') ? 'Outros' : db.categories[0];
-            }
+            if (tx.category && db.categories.includes(tx.category)) catSel.value = tx.category;
+            else if (tx.category) catSel.value = db.categories.includes('Outros') ? 'Outros' : db.categories[0];
 
             if (tx.cardId) {
                 const cardSel = document.getElementById('tx-card');
                 if (db.cards.some(c => c.id === tx.cardId)) cardSel.value = tx.cardId;
             }
-
             toggleCreditFields();
 
             document.getElementById('form-title').innerText = '✏️ Editando Lançamento';
@@ -595,7 +495,6 @@
             const btn = document.getElementById('submit-tx-btn');
             btn.innerText = 'Salvar Alterações';
             btn.className = 'btn btn-warning';
-
             document.getElementById('tx-form-card').scrollIntoView({ behavior: 'smooth' });
         }
 
@@ -605,7 +504,6 @@
             const today = new Date();
             document.getElementById('tx-date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
             toggleCreditFields();
-
             document.getElementById('form-title').innerText = 'Novo Lançamento';
             document.getElementById('cancel-edit-btn').style.display = 'none';
             const btn = document.getElementById('submit-tx-btn');
@@ -614,7 +512,7 @@
         }
 
         function deleteTx(id) {
-            if(confirm('Apagar este lançamento?')) {
+            if (confirm('Apagar este lançamento?')) {
                 if (document.getElementById('edit-tx-id').value == id) cancelEdit();
                 db.transactions = db.transactions.filter(t => t.id !== id);
                 saveDB();
@@ -626,19 +524,14 @@
             const name = document.getElementById('card-name').value.trim();
             const limit = parseFloat(document.getElementById('card-limit').value);
             const due = document.getElementById('card-due').value;
-
-            if (isNaN(limit) || limit <= 0) {
-                alert('Informe um limite válido.');
-                return;
-            }
-
+            if (isNaN(limit) || limit <= 0) { alert('Informe um limite válido.'); return; }
             db.cards.push({ id: Date.now().toString(), name, limit, due });
             e.target.reset();
             saveDB();
         }
 
         function deleteCard(id) {
-            if(confirm('Excluir este cartão? Os lançamentos no crédito deste cartão continuarão existindo, mas sem cartão vinculado.')) {
+            if (confirm('Excluir este cartão? Os lançamentos no crédito deste cartão continuarão existindo, mas sem cartão vinculado.')) {
                 db.cards = db.cards.filter(c => c.id !== id);
                 db.transactions.forEach(t => { if (t.cardId === id) t.cardId = null; });
                 saveDB();
@@ -650,12 +543,7 @@
             const name = document.getElementById('goal-name').value.trim();
             const target = parseFloat(document.getElementById('goal-target').value);
             const current = parseFloat(document.getElementById('goal-current').value);
-
-            if (isNaN(target) || target <= 0) {
-                alert('Informe um valor alvo válido.');
-                return;
-            }
-
+            if (isNaN(target) || target <= 0) { alert('Informe um valor alvo válido.'); return; }
             db.goals.push({ id: Date.now(), name, target, current: isNaN(current) ? 0 : current });
             e.target.reset();
             saveDB();
@@ -665,15 +553,12 @@
             const val = parseFloat(prompt('Quanto deseja adicionar a esta meta? (Use sinal de - para retirar)'));
             if (!isNaN(val)) {
                 const goal = db.goals.find(g => g.id === id);
-                if (goal) {
-                    goal.current = Math.max(0, goal.current + val);
-                    saveDB();
-                }
+                if (goal) { goal.current = Math.max(0, goal.current + val); saveDB(); }
             }
         }
 
         function deleteGoal(id) {
-            if(confirm('Excluir esta meta?')) {
+            if (confirm('Excluir esta meta?')) {
                 db.goals = db.goals.filter(g => g.id !== id);
                 saveDB();
             }
@@ -682,7 +567,6 @@
         function renderAll() {
             const filteredTxs = getFilteredTransactions();
             const filterMode = document.getElementById('filterMode').value;
-            
             const catSelect = document.getElementById('tx-category');
             const currentCat = catSelect.value;
             catSelect.innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -697,12 +581,10 @@
 
             let income = 0, expense = 0, credit = 0;
             const catTotals = {};
-
             filteredTxs.forEach(t => {
                 if (t.type === 'income') income += t.amount;
                 if (t.type === 'expense') expense += t.amount;
                 if (t.type === 'credit') credit += t.amount;
-
                 if (t.type === 'expense' || t.type === 'credit') {
                     const cat = t.category || 'Outros';
                     catTotals[cat] = (catTotals[cat] || 0) + t.amount;
@@ -730,51 +612,44 @@
                 catBreakdown.innerHTML = sortedCats.map(([cat, val]) => {
                     const pct = totalSpent > 0 ? (val / totalSpent) * 100 : 0;
                     const safe = String(cat).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                    return `
-                        <div style="margin-bottom: 10px;">
-                            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
-                                <span>${safe}</span>
-                                <span><strong>${formatMoney(val)}</strong> <span style="color:var(--text-muted)">(${pct.toFixed(0)}%)</span></span>
-                            </div>
-                            <div class="progress-bg">
-                                <div class="progress-fill" style="width:${pct}%;"></div>
-                            </div>
+                    return `<div style="margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                            <span>${safe}</span>
+                            <span><strong>${formatMoney(val)}</strong> <span style="color:var(--text-muted)">(${pct.toFixed(0)}%)</span></span>
                         </div>
-                    `;
+                        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                    </div>`;
                 }).join('');
             }
 
             document.getElementById('tx-count').innerText = `${filteredTxs.length} ${filteredTxs.length === 1 ? 'item' : 'itens'}`;
             const txList = document.getElementById('tx-list');
-            
+
             if (filteredTxs.length === 0) {
                 txList.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Nenhum lançamento neste período.</p>';
             } else {
                 const sortedTxs = [...filteredTxs].sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
-                const html = sortedTxs.map(t => {
+                txList.innerHTML = sortedTxs.map(t => {
                     const isInc = t.type === 'income';
                     const isCred = t.type === 'credit';
                     const cardObj = isCred ? db.cards.find(c => c.id === t.cardId) : null;
                     const cardName = cardObj ? cardObj.name : (isCred ? 'Cartão' : '');
                     const catBadge = t.category ? `<span class="badge">${String(t.category).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
                     const descSafe = String(t.desc || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                    return `
-                        <div class="list-item">
-                            <div class="item-info">
-                                <h4>${descSafe}</h4>
-                                <span>${catBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
-                            </div>
-                            <div class="item-actions">
-                                <div class="item-amount ${isInc ? 'text-success' : (isCred ? 'text-warning' : 'text-danger')}">
-                                    ${isInc ? '+' : '-'} ${formatMoney(t.amount)}
-                                </div>
-                                <button type="button" class="icon-btn edit-btn" title="Editar" onclick="editTx(${t.id})">✏️</button>
-                                <button type="button" class="icon-btn delete-btn" title="Excluir" onclick="deleteTx(${t.id})">×</button>
-                            </div>
+                    return `<div class="list-item">
+                        <div class="item-info">
+                            <h4>${descSafe}</h4>
+                            <span>${catBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
                         </div>
-                    `;
+                        <div class="item-actions">
+                            <div class="item-amount ${isInc ? 'text-success' : (isCred ? 'text-warning' : 'text-danger')}">
+                                ${isInc ? '+' : '-'} ${formatMoney(t.amount)}
+                            </div>
+                            <button type="button" class="icon-btn edit-btn" title="Editar" onclick="editTx(${t.id})">✏️</button>
+                            <button type="button" class="icon-btn delete-btn" title="Excluir" onclick="deleteTx(${t.id})">×</button>
+                        </div>
+                    </div>`;
                 }).join('');
-                txList.innerHTML = html;
             }
 
             const cardSelect = document.getElementById('tx-card');
@@ -788,43 +663,38 @@
 
             db.cards.forEach(c => {
                 cardSelect.innerHTML += `<option value="${c.id}">${String(c.name).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`;
-                
                 const invoice = db.transactions
                     .filter(t => t.type === 'credit' && t.cardId === c.id && t.date && t.date.startsWith(refMonth))
                     .reduce((acc, cur) => acc + cur.amount, 0);
-
                 const committedLimit = db.transactions
                     .filter(t => t.type === 'credit' && t.cardId === c.id && t.date && t.date.slice(0, 7) >= currentMonth)
                     .reduce((acc, cur) => acc + cur.amount, 0);
-
                 const availableLimit = Math.max(0, c.limit - committedLimit);
                 const pct = c.limit > 0 ? Math.min(100, (committedLimit / c.limit) * 100) : 0;
                 const nameSafe = String(c.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-                cardsList.innerHTML += `
-                    <div class="card">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <strong>💳 ${nameSafe}</strong>
-                            <button type="button" class="icon-btn delete-btn" data-id="${c.id}" onclick="deleteCard(this.dataset.id)">×</button>
-                        </div>
-                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Vence dia ${c.due}</div>
-                        <div style="margin-top:12px; display:flex; justify-content:space-between;">
-                            <span>Fatura (${refMonth}):</span>
-                            <strong class="text-warning">${formatMoney(invoice)}</strong>
-                        </div>
-                        <div style="margin-top:6px; display:flex; justify-content:space-between; font-size:0.85rem;">
-                            <span style="color:var(--text-muted);">Limite Comprometido:</span>
-                            <strong>${formatMoney(committedLimit)} (${pct.toFixed(0)}%)</strong>
-                        </div>
-                        <div class="progress-bg">
-                            <div class="progress-fill" style="width:${pct}%; background: ${pct > 85 ? 'var(--danger)' : 'var(--warning)'}"></div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
-                            <span>Disponível: <strong class="text-success">${formatMoney(availableLimit)}</strong></span>
-                            <span>Total: ${formatMoney(c.limit)}</span>
-                        </div>
+                cardsList.innerHTML += `<div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>💳 ${nameSafe}</strong>
+                        <button type="button" class="icon-btn delete-btn" data-id="${c.id}" onclick="deleteCard(this.dataset.id)">×</button>
                     </div>
-                `;
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Vence dia ${c.due}</div>
+                    <div style="margin-top:12px; display:flex; justify-content:space-between;">
+                        <span>Fatura (${refMonth}):</span>
+                        <strong class="text-warning">${formatMoney(invoice)}</strong>
+                    </div>
+                    <div style="margin-top:6px; display:flex; justify-content:space-between; font-size:0.85rem;">
+                        <span style="color:var(--text-muted);">Limite Comprometido:</span>
+                        <strong>${formatMoney(committedLimit)} (${pct.toFixed(0)}%)</strong>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width:${pct}%; background: ${pct > 85 ? 'var(--danger)' : 'var(--warning)'}"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+                        <span>Disponível: <strong class="text-success">${formatMoney(availableLimit)}</strong></span>
+                        <span>Total: ${formatMoney(c.limit)}</span>
+                    </div>
+                </div>`;
             });
             if (prevCard && db.cards.some(c => c.id === prevCard)) cardSelect.value = prevCard;
 
@@ -833,35 +703,26 @@
             db.goals.forEach(g => {
                 const pct = Math.min(100, (g.current / g.target) * 100);
                 const nameSafe = String(g.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                goalsList.innerHTML += `
-                    <div class="card">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <strong>🎯 ${nameSafe}</strong>
-                            <div>
-                                <button type="button" class="btn btn-success btn-sm" onclick="updateGoal(${g.id})">+ Aporte</button>
-                                <button type="button" class="icon-btn delete-btn" onclick="deleteGoal(${g.id})">×</button>
-                            </div>
-                        </div>
-                        <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:0.9rem;">
-                            <span>${formatMoney(g.current)}</span>
-                            <span style="color:var(--text-muted)">Alvo: ${formatMoney(g.target)}</span>
-                        </div>
-                        <div class="progress-bg">
-                            <div class="progress-fill" style="width:${pct}%; background: var(--success)"></div>
-                        </div>
-                        <div style="font-size:0.75rem; color:var(--success); text-align:right; font-weight:bold;">
-                            ${pct.toFixed(1)}% concluído
+                goalsList.innerHTML += `<div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>🎯 ${nameSafe}</strong>
+                        <div>
+                            <button type="button" class="btn btn-success btn-sm" onclick="updateGoal(${g.id})">+ Aporte</button>
+                            <button type="button" class="icon-btn delete-btn" onclick="deleteGoal(${g.id})">×</button>
                         </div>
                     </div>
-                `;
+                    <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:0.9rem;">
+                        <span>${formatMoney(g.current)}</span>
+                        <span style="color:var(--text-muted)">Alvo: ${formatMoney(g.target)}</span>
+                    </div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:${pct}%; background: var(--success)"></div></div>
+                    <div style="font-size:0.75rem; color:var(--success); text-align:right; font-weight:bold;">${pct.toFixed(1)}% concluído</div>
+                </div>`;
             });
         }
 
         function exportCSV() {
-            if (!db.transactions.length) {
-                alert('Não há lançamentos para exportar.');
-                return;
-            }
+            if (!db.transactions.length) { alert('Não há lançamentos para exportar.'); return; }
             const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor', 'Cartao'];
             const rows = [...db.transactions]
                 .sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -873,7 +734,6 @@
                     const valFormatted = t.amount.toFixed(2).replace('.', ',');
                     return [t.date, tipoLabel, t.category || 'Outros', descClean, valFormatted, cardName].join(';');
                 });
-
             const csvContent = "\uFEFF" + [headers.join(';'), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -920,6 +780,349 @@
                 event.target.value = '';
             };
             reader.readAsText(file);
+        }
+
+        /* ============================================================
+           IMPORTADOR DE EXTRATO BANCÁRIO (CSV)
+           ============================================================ */
+
+        let csvImportState = null;
+
+        function decodeCSVBuffer(buffer) {
+            const decoders = [
+                new TextDecoder('utf-8', { fatal: false }),
+                new TextDecoder('windows-1252', { fatal: false }),
+                new TextDecoder('iso-8859-1', { fatal: false })
+            ];
+            let best = { text: '', score: -999999 };
+            for (const dec of decoders) {
+                let text;
+                try { text = dec.decode(buffer); } catch (e) { continue; }
+                let score = 0;
+                score += (text.match(/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/g) || []).length * 10;
+                score += (text.match(/\b(de|da|do|em|para|com|cliente|agência|conta|período|data|descrição|detalhe|valor|saldo|lançamentos|extrato)\b/gi) || []).length * 5;
+                score -= (text.match(/\uFFFD/g) || []).length * 25;
+                score -= (text.match(/[\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length * 20;
+                if (score > best.score) best = { text, score };
+            }
+            return best.text.replace(/^\uFEFF/, '');
+        }
+
+        function detectDelimiter(text) {
+            const sample = text.split(/\r?\n/).slice(0, 30).join('\n');
+            const counts = { ',': 0, ';': 0, '\t': 0 };
+            let inQ = false;
+            for (let i = 0; i < sample.length; i++) {
+                const ch = sample[i];
+                if (ch === '"') { inQ = !inQ; continue; }
+                if (inQ) continue;
+                if (ch === ',' || ch === ';' || ch === '\t') counts[ch]++;
+            }
+            return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+        }
+
+        function parseCSV(text, delim) {
+            const rows = [];
+            let current = [];
+            let field = '';
+            let inQuotes = false;
+            let i = 0;
+            while (i < text.length) {
+                const ch = text[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+                        inQuotes = false; i++; continue;
+                    }
+                    field += ch; i++;
+                } else {
+                    if (ch === '"') { inQuotes = true; i++; }
+                    else if (ch === delim) { current.push(field); field = ''; i++; }
+                    else if (ch === '\r') { i++; }
+                    else if (ch === '\n') {
+                        current.push(field); field = '';
+                        if (current.some(f => f !== '')) rows.push(current);
+                        current = []; i++;
+                    } else { field += ch; i++; }
+                }
+            }
+            if (field !== '' || current.length > 0) {
+                current.push(field);
+                if (current.some(f => f !== '')) rows.push(current);
+            }
+            return rows;
+        }
+
+        function parseBRValue(str) {
+            if (str === null || str === undefined) return NaN;
+            let s = String(str).trim();
+            s = s.replace(/R\$\s?/gi, '').replace(/\s/g, '').replace(/"/g, '');
+            if (s === '' || s === '-') return NaN;
+            const lastComma = s.lastIndexOf(',');
+            const lastDot = s.lastIndexOf('.');
+            if (lastComma > lastDot && lastComma !== -1) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            }
+            const val = parseFloat(s);
+            return isNaN(val) ? NaN : val;
+        }
+
+        function parseDateAny(str) {
+            if (!str) return null;
+            const s = String(str).trim();
+            let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+            m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
+            if (m) {
+                const yy = parseInt(m[3]);
+                const yyyy = yy < 50 ? 2000 + yy : 1900 + yy;
+                return `${yyyy}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+            }
+            m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) return s;
+            return null;
+        }
+
+        function guessCategory(descricao, detalhe, isIncome) {
+            const d = ((descricao || '') + ' ' + (detalhe || '')).toLowerCase();
+            if (isIncome) {
+                if (/sal[aá]rio|pagamento.*sal[aá]rio|proventos/.test(d)) return 'Salário';
+                if (/remunera[cç][aã]o|rendimento|aplica[cç][aã]o/.test(d)) return 'Investimentos';
+                return 'Outros';
+            }
+            if (/aplica[cç][aã]o|cdb|rdb|tesouro|poupan[cç]a/.test(d)) return 'Investimentos';
+            if (/compra.*cart[aã]o|compra.*d[eé]bito|compra.*cr[eé]dito/.test(d)) {
+                if (/mercado|supermercado|padaria|restaurante|lanchonete|ifood|rappi|acougue|hortifruti|feira/.test(d)) return 'Alimentação';
+                if (/farm[aá]cia|drogaria|drogasil|ultrafarma/.test(d)) return 'Saúde';
+                if (/posto|combust[ií]vel|gasolina|etanol|shell|ipiranga|petrobras/.test(d)) return 'Transporte';
+                if (/uber|99|taxi|t[aá]xi|cabify/.test(d)) return 'Transporte';
+                if (/netflix|spotify|amazon prime|disney|hbo|youtube premium|globoplay/.test(d)) return 'Assinaturas';
+                return 'Compras';
+            }
+            if (/pix enviado|ted enviada|doc enviado|transfer[eê]ncia enviada/.test(d)) return 'Outros';
+            if (/pagamento.*cart[aã]o.*cr[eé]dito|pagamento.*fatura/.test(d)) return 'Outros';
+            if (/energia|sabesp|cemig|copel|conta de (luz|[aá]gua)|telefone|internet|vivo|claro|tim /.test(d)) return 'Moradia';
+            if (/aluguel|condom[ií]nio|iptu/.test(d)) return 'Moradia';
+            return 'Outros';
+        }
+
+        async function handleCSVImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const buffer = await file.arrayBuffer();
+                const text = decodeCSVBuffer(buffer);
+                const delim = detectDelimiter(text);
+                const rows = parseCSV(text, delim);
+
+                let headerIdx = -1;
+                for (let i = 0; i < rows.length; i++) {
+                    const r = rows[i].map(c => c.toLowerCase().trim());
+                    if (r.some(c => c === 'data') && r.some(c => c.includes('valor'))) {
+                        headerIdx = i;
+                        break;
+                    }
+                }
+                if (headerIdx === -1) {
+                    alert('Não encontrei a linha de cabeçalho (Data, Valor...). Verifique se é um CSV de extrato bancário.');
+                    event.target.value = '';
+                    return;
+                }
+
+                const header = rows[headerIdx].map(c => c.toLowerCase().trim());
+                const dataIdx = header.findIndex(c => c === 'data');
+                const descIdx = header.findIndex(c => c.includes('descri') || c === 'descricao' || c === 'descrição' || c.includes('historico') || c.includes('histórico') || c.includes('lancamento') || c.includes('lançamento') || c === 'estabelecimento');
+                const detailIdx = header.findIndex(c => c.includes('detalhe') || c.includes('complemento'));
+                const valueIdx = header.findIndex(c => (c.includes('valor') && !c.includes('saldo')) || c === 'montante');
+                const typeIdx = header.findIndex(c => c === 'tipo' || c === 'natureza');
+
+                if (dataIdx === -1 || valueIdx === -1) {
+                    alert('O CSV não tem colunas de Data e/ou Valor reconhecíveis.');
+                    event.target.value = '';
+                    return;
+                }
+
+                const parsed = [];
+                for (let i = headerIdx + 1; i < rows.length; i++) {
+                    const r = rows[i];
+                    if (!r || r.length < 2) continue;
+                    const dateISO = parseDateAny(r[dataIdx]);
+                    if (!dateISO) continue;
+                    const value = parseBRValue(r[valueIdx]);
+                    if (isNaN(value)) continue;
+                    const descricao = (descIdx >= 0 && r[descIdx]) ? String(r[descIdx]).trim() : '';
+                    const detalhe = (detailIdx >= 0 && r[detailIdx]) ? String(r[detailIdx]).trim() : '';
+                    const typeField = (typeIdx >= 0 && r[typeIdx]) ? String(r[typeIdx]).toLowerCase() : '';
+
+                    let type;
+                    if (typeField) {
+                        if (/cr[eé]dito|entrada|receita/.test(typeField)) type = 'income';
+                        else if (/d[eé]bito|sa[ií]da/.test(typeField)) type = 'expense';
+                        else type = value >= 0 ? 'income' : 'expense';
+                    } else {
+                        type = value >= 0 ? 'income' : 'expense';
+                    }
+
+                    const absValue = Math.abs(value);
+                    let combinedDesc;
+                    if (detalhe && detalhe !== descricao && descricao) combinedDesc = `${descricao} - ${detalhe}`;
+                    else if (detalhe && !descricao) combinedDesc = detalhe;
+                    else combinedDesc = descricao || 'Sem descrição';
+
+                    if (!descricao && !detalhe) continue;
+
+                    parsed.push({
+                        date: dateISO,
+                        description: combinedDesc,
+                        amount: absValue,
+                        type,
+                        category: guessCategory(descricao, detalhe, type === 'income'),
+                        include: true,
+                        isDuplicate: false
+                    });
+                }
+
+                if (parsed.length === 0) {
+                    alert('Nenhuma transação válida encontrada. Verifique o arquivo.');
+                    event.target.value = '';
+                    return;
+                }
+
+                parsed.forEach(p => {
+                    p.isDuplicate = db.transactions.some(t =>
+                        t.date === p.date &&
+                        (t.desc || '').trim() === p.description &&
+                        Math.abs(t.amount - p.amount) < 0.005
+                    );
+                    if (p.isDuplicate) p.include = false;
+                });
+
+                csvImportState = { rows: parsed, fileName: file.name };
+                renderCSVPreview();
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao ler o arquivo: ' + err.message);
+            }
+            event.target.value = '';
+        }
+
+        function renderCSVPreview() {
+            const container = document.getElementById('csv-preview');
+            if (!csvImportState || !csvImportState.rows.length) {
+                container.style.display = 'none';
+                return;
+            }
+            const rows = csvImportState.rows;
+            const selectedCount = rows.filter(r => r.include && !r.isDuplicate).length;
+            const dupCount = rows.filter(r => r.isDuplicate).length;
+
+            let html = `<div style="margin-top:12px; padding:12px; background:var(--bg); border-radius:10px; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="font-size:0.9rem;">Prévia da Importação</strong>
+                    <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="cancelCSVImport()">Cancelar</button>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">
+                    ${rows.length} transações encontradas • ${selectedCount} selecionadas • ${dupCount} duplicadas (ignoradas)
+                </div>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="selectAllCSV(true)">Selecionar todas</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="selectAllCSV(false)">Desmarcar todas</button>
+                </div>
+                <div style="max-height:380px; overflow-y:auto; margin-bottom:10px; border:1px solid var(--border); border-radius:8px; padding:0 8px;">`;
+
+            rows.forEach((r, i) => {
+                const typeColor = r.type === 'income' ? 'text-success' : 'text-danger';
+                const dupBadge = r.isDuplicate ? '<span class="badge" style="color:var(--warning); border-color:var(--warning);">duplicado</span>' : '';
+                const disabled = r.isDuplicate ? 'disabled' : '';
+                const checked = r.include && !r.isDuplicate ? 'checked' : '';
+                const descSafe = r.description.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+                html += `<div class="preview-row" style="${r.isDuplicate ? 'opacity:0.45;' : ''}">
+                    <input type="checkbox" ${checked} ${disabled} onchange="toggleCSVRow(${i}, this.checked)">
+                    <div class="preview-desc">
+                        ${descSafe}
+                        <small>${r.date.split('-').reverse().join('/')} ${dupBadge}</small>
+                    </div>
+                    <div class="preview-right">
+                        <div class="${typeColor}" style="font-weight:700;">
+                            ${r.type === 'income' ? '+' : '-'} ${formatMoney(r.amount)}
+                        </div>
+                        <select onchange="changeCSVCategory(${i}, this.value)" ${disabled}>
+                            ${db.categories.map(c => `<option value="${c}" ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>`;
+            });
+
+            html += `</div>
+                <div class="form-group">
+                    <label>Forçar tipo de todas as transações</label>
+                    <select onchange="forceAllCSVType(this.value)" style="font-size:0.85rem;">
+                        <option value="">Manter detecção automática</option>
+                        <option value="income">Todos como Ganho</option>
+                        <option value="expense">Todos como Gasto</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-success" onclick="confirmCSVImport()" ${selectedCount === 0 ? 'disabled' : ''}>
+                    ✅ Importar ${selectedCount} transação${selectedCount === 1 ? '' : 'ões'}
+                </button>
+            </div>`;
+
+            container.innerHTML = html;
+            container.style.display = 'block';
+        }
+
+        function toggleCSVRow(i, checked) {
+            if (csvImportState && csvImportState.rows[i]) {
+                csvImportState.rows[i].include = checked;
+                renderCSVPreview();
+            }
+        }
+
+        function changeCSVCategory(i, cat) {
+            if (csvImportState && csvImportState.rows[i]) {
+                csvImportState.rows[i].category = cat;
+            }
+        }
+
+        function selectAllCSV(select) {
+            if (!csvImportState) return;
+            csvImportState.rows.forEach(r => { if (!r.isDuplicate) r.include = select; });
+            renderCSVPreview();
+        }
+
+        function forceAllCSVType(type) {
+            if (!csvImportState || !type) return;
+            csvImportState.rows.forEach(r => { if (!r.isDuplicate) r.type = type; });
+            renderCSVPreview();
+        }
+
+        function cancelCSVImport() {
+            csvImportState = null;
+            document.getElementById('csv-preview').style.display = 'none';
+        }
+
+        function confirmCSVImport() {
+            if (!csvImportState) return;
+            const toImport = csvImportState.rows.filter(r => r.include && !r.isDuplicate);
+            if (toImport.length === 0) { alert('Nenhuma transação selecionada.'); return; }
+            const baseId = Date.now();
+            toImport.forEach((r, i) => {
+                db.transactions.push({
+                    id: baseId + i,
+                    type: r.type,
+                    amount: r.amount,
+                    desc: r.description,
+                    date: r.date,
+                    category: r.category,
+                    cardId: null
+                });
+            });
+            const count = toImport.length;
+            cancelCSVImport();
+            populateYearSelect();
+            saveDB();
+            alert(`✅ ${count} transação${count === 1 ? '' : 'ões'} importada${count === 1 ? '' : 's'} com sucesso!`);
         }
 
         initApp();
