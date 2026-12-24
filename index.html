@@ -883,6 +883,15 @@
             return null;
         }
 
+        function normalizeCSVHeader(value) {
+            return String(value || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ');
+        }
+
         function guessCategory(descricao, detalhe, isIncome) {
             const d = ((descricao || '') + ' ' + (detalhe || '')).toLowerCase();
             if (isIncome) {
@@ -916,10 +925,34 @@
                 const rows = parseCSV(text, delim);
 
                 let headerIdx = -1;
+                let header;
+                let dataIdx;
+                let descIdx;
+                let detailIdx;
+                let valueIdx;
+                let creditIdx;
+                let debitIdx;
+                let typeIdx;
                 for (let i = 0; i < rows.length; i++) {
-                    const r = rows[i].map(c => c.toLowerCase().trim());
-                    if (r.some(c => c === 'data') && r.some(c => c.includes('valor'))) {
+                    const r = rows[i].map(normalizeCSVHeader);
+                    const dateColumn = r.findIndex(c => c === 'data' || c === 'date' || c.includes('data lancamento') || c.includes('transaction date'));
+                    const amountColumn = r.findIndex(c =>
+                        (c.includes('valor') || c.includes('amount') || c.includes('value') || c.includes('montante')) &&
+                        !c.includes('saldo') && !c.includes('balance')
+                    );
+                    const creditColumn = r.findIndex(c =>
+                        /^(credito|credit|entrada|income|inflow)( |$)/.test(c) && !c.includes('saldo') && !c.includes('balance')
+                    );
+                    const debitColumn = r.findIndex(c =>
+                        /^(debito|debit|saida|expense|outflow)( |$)/.test(c) && !c.includes('saldo') && !c.includes('balance')
+                    );
+                    if (dateColumn !== -1 && (amountColumn !== -1 || creditColumn !== -1 || debitColumn !== -1)) {
                         headerIdx = i;
+                        header = r;
+                        dataIdx = dateColumn;
+                        valueIdx = amountColumn;
+                        creditIdx = creditColumn;
+                        debitIdx = debitColumn;
                         break;
                     }
                 }
@@ -929,14 +962,14 @@
                     return;
                 }
 
-                const header = rows[headerIdx].map(c => c.toLowerCase().trim());
-                const dataIdx = header.findIndex(c => c === 'data');
-                const descIdx = header.findIndex(c => c.includes('descri') || c === 'descricao' || c === 'descrição' || c.includes('historico') || c.includes('histórico') || c.includes('lancamento') || c.includes('lançamento') || c === 'estabelecimento');
-                const detailIdx = header.findIndex(c => c.includes('detalhe') || c.includes('complemento'));
-                const valueIdx = header.findIndex(c => (c.includes('valor') && !c.includes('saldo')) || c === 'montante');
-                const typeIdx = header.findIndex(c => c === 'tipo' || c === 'natureza');
+                descIdx = header.findIndex(c =>
+                    c.includes('descri') || c === 'title' || c.includes('historico') ||
+                    c.includes('lancamento') || c === 'estabelecimento' || c === 'description'
+                );
+                detailIdx = header.findIndex(c => c.includes('detalhe') || c.includes('complemento'));
+                typeIdx = header.findIndex(c => c === 'tipo' || c === 'natureza' || c === 'type');
 
-                if (dataIdx === -1 || valueIdx === -1) {
+                if (dataIdx === -1 || (valueIdx === -1 && creditIdx === -1 && debitIdx === -1)) {
                     alert('O CSV não tem colunas de Data e/ou Valor reconhecíveis.');
                     event.target.value = '';
                     return;
@@ -948,7 +981,16 @@
                     if (!r || r.length < 2) continue;
                     const dateISO = parseDateAny(r[dataIdx]);
                     if (!dateISO) continue;
-                    const value = parseBRValue(r[valueIdx]);
+                    let value;
+                    if (valueIdx !== -1) {
+                        value = parseBRValue(r[valueIdx]);
+                    } else {
+                        const credit = creditIdx === -1 ? NaN : parseBRValue(r[creditIdx]);
+                        const debit = debitIdx === -1 ? NaN : parseBRValue(r[debitIdx]);
+                        value = isNaN(credit) && isNaN(debit)
+                            ? NaN
+                            : (isNaN(credit) ? 0 : Math.abs(credit)) - (isNaN(debit) ? 0 : Math.abs(debit));
+                    }
                     if (isNaN(value)) continue;
                     const descricao = (descIdx >= 0 && r[descIdx]) ? String(r[descIdx]).trim() : '';
                     const detalhe = (detailIdx >= 0 && r[detailIdx]) ? String(r[detailIdx]).trim() : '';
