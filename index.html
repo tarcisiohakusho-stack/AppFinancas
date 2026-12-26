@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
-    <title>Finanças Pro v5.2</title>
+    <title>Finanças Pro v5.3</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -22,7 +22,7 @@
         header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
         .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px 8px 16px; }
         header h1 { font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
-        .filter-controls { display: flex; gap: 6px; align-items: center; }
+        .filter-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .filter-select, .month-filter { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 8px; border-radius: 8px; font-size: 0.85rem; }
         .tab-radio { display: none; }
         .top-nav { display: flex; width: 100%; background: var(--card); border-top: 1px solid var(--border); }
@@ -69,6 +69,7 @@
         .item-info h4 { font-size: 0.95rem; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .item-info span { font-size: 0.75rem; color: var(--text-muted); display: block; }
         .badge { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; color: var(--text-muted); margin-right: 4px; }
+        .badge-payment { border-color: var(--primary); color: var(--primary); }
         .item-actions { display: flex; align-items: center; gap: 4px; }
         .item-amount { font-weight: 700; text-align: right; font-size: 0.95rem; white-space: nowrap; }
         .icon-btn { background: none; border: none; font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 6px; }
@@ -85,6 +86,8 @@
         .preview-desc small { display: block; color: var(--text-muted); font-size: 0.7rem; }
         .preview-right { text-align: right; font-size: 0.8rem; }
         .preview-right select { padding: 4px; font-size: 0.72rem; width: auto; margin-top: 3px; }
+        .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+        .filter-row select { width: auto; padding: 6px 8px; font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -189,6 +192,20 @@
                         </div>
                     </div>
                     <div class="form-group">
+                        <label>Meio de Pagamento</label>
+                        <select id="tx-payment">
+                            <option value="">Não informado</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Débito">Débito</option>
+                            <option value="Crédito">Crédito</option>
+                            <option value="Pix">Pix</option>
+                            <option value="Boleto">Boleto</option>
+                            <option value="Transferência">Transferência</option>
+                            <option value="VA/VR">VA/VR (Vale Alimentação/Refeição)</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label>Descrição</label>
                         <input type="text" id="tx-desc" placeholder="Ex: Mercado, Salário, Uber..." required>
                     </div>
@@ -205,6 +222,20 @@
                 <div class="card-header">
                     <span class="card-title">Movimentações do Período</span>
                     <span id="tx-count" style="font-size:0.75rem; color:var(--text-muted);">0 itens</span>
+                </div>
+                <div class="filter-row">
+                    <select id="filterPayment" onchange="renderAll()">
+                        <option value="">Todos os meios de pagamento</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Débito">Débito</option>
+                        <option value="Crédito">Crédito</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Boleto">Boleto</option>
+                        <option value="Transferência">Transferência</option>
+                        <option value="VA/VR">VA/VR</option>
+                        <option value="Outros">Outros</option>
+                        <option value="__none__">Sem meio de pagamento</option>
+                    </select>
                 </div>
                 <div id="tx-list"></div>
             </div>
@@ -301,6 +332,8 @@
             'Saúde', 'Assinaturas', 'Compras', 'Salário', 'Investimentos', 'Outros'
         ];
 
+        const PAYMENT_METHODS = ['Dinheiro', 'Débito', 'Crédito', 'Pix', 'Boleto', 'Transferência', 'VA/VR', 'Outros'];
+
         let db = {
             transactions: [],
             cards: [],
@@ -317,6 +350,7 @@
                 db.categories = (Array.isArray(saved.categories) && saved.categories.length > 0) 
                     ? saved.categories 
                     : [...DEFAULT_CATEGORIES];
+                if (!db.categories.includes('Outros')) db.categories.push('Outros');
             }
         } catch (err) {}
 
@@ -358,22 +392,28 @@
 
         function getFilteredTransactions() {
             const mode = document.getElementById('filterMode').value;
-            if (mode === 'all') return db.transactions;
+            let list = db.transactions;
             if (mode === 'month') {
                 const selectedMonth = document.getElementById('globalMonth').value;
-                return db.transactions.filter(t => t.date && t.date.startsWith(selectedMonth));
-            }
-            if (mode === 'year') {
+                list = list.filter(t => t.date && t.date.startsWith(selectedMonth));
+            } else if (mode === 'year') {
                 const selectedYear = document.getElementById('globalYear').value;
-                return db.transactions.filter(t => t.date && t.date.startsWith(selectedYear));
-            }
-            if (mode === 'last12') {
+                list = list.filter(t => t.date && t.date.startsWith(selectedYear));
+            } else if (mode === 'last12') {
                 const now = new Date();
                 const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
                 const cutoff = `${past.getFullYear()}-${String(past.getMonth() + 1).padStart(2, '0')}-01`;
-                return db.transactions.filter(t => t.date && t.date >= cutoff);
+                list = list.filter(t => t.date && t.date >= cutoff);
             }
-            return db.transactions;
+            const paymentFilter = document.getElementById('filterPayment').value;
+            if (paymentFilter) {
+                if (paymentFilter === '__none__') {
+                    list = list.filter(t => !t.payment);
+                } else {
+                    list = list.filter(t => t.payment === paymentFilter);
+                }
+            }
+            return list;
         }
 
         function formatMoney(val) {
@@ -434,6 +474,7 @@
             const desc = document.getElementById('tx-desc').value.trim();
             const date = document.getElementById('tx-date').value;
             const category = document.getElementById('tx-category').value;
+            const payment = document.getElementById('tx-payment').value;
             const cardId = type === 'credit' ? document.getElementById('tx-card').value : null;
             const installments = type === 'credit' ? Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1) : 1;
 
@@ -443,7 +484,7 @@
             if (editId) {
                 const idx = db.transactions.findIndex(t => t.id == editId);
                 if (idx !== -1) {
-                    db.transactions[idx] = { ...db.transactions[idx], type, amount, desc, date, category, cardId };
+                    db.transactions[idx] = { ...db.transactions[idx], type, amount, desc, date, category, payment, cardId };
                 }
                 cancelEdit();
             } else {
@@ -456,11 +497,11 @@
                         db.transactions.push({
                             id: groupId + i, groupId, type, amount: finalVal,
                             desc: `${desc} (${i + 1}/${installments})`,
-                            date: addMonthsToDate(date, i), category, cardId
+                            date: addMonthsToDate(date, i), category, payment, cardId
                         });
                     }
                 } else {
-                    db.transactions.push({ id: Date.now(), type, amount, desc, date, category, cardId });
+                    db.transactions.push({ id: Date.now(), type, amount, desc, date, category, payment, cardId });
                 }
                 document.getElementById('tx-amount').value = '';
                 document.getElementById('tx-desc').value = '';
@@ -479,6 +520,7 @@
             document.getElementById('tx-amount').value = tx.amount;
             document.getElementById('tx-desc').value = tx.desc;
             document.getElementById('tx-date').value = tx.date;
+            document.getElementById('tx-payment').value = tx.payment || '';
 
             const catSel = document.getElementById('tx-category');
             if (tx.category && db.categories.includes(tx.category)) catSel.value = tx.category;
@@ -635,11 +677,12 @@
                     const cardObj = isCred ? db.cards.find(c => c.id === t.cardId) : null;
                     const cardName = cardObj ? cardObj.name : (isCred ? 'Cartão' : '');
                     const catBadge = t.category ? `<span class="badge">${String(t.category).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
+                    const payBadge = t.payment ? `<span class="badge badge-payment">${String(t.payment).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
                     const descSafe = String(t.desc || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                     return `<div class="list-item">
                         <div class="item-info">
                             <h4>${descSafe}</h4>
-                            <span>${catBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
+                            <span>${catBadge}${payBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
                         </div>
                         <div class="item-actions">
                             <div class="item-amount ${isInc ? 'text-success' : (isCred ? 'text-warning' : 'text-danger')}">
@@ -723,7 +766,7 @@
 
         function exportCSV() {
             if (!db.transactions.length) { alert('Não há lançamentos para exportar.'); return; }
-            const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor', 'Cartao'];
+            const headers = ['Data', 'Tipo', 'Categoria', 'Meio de Pagamento', 'Descricao', 'Valor', 'Cartao'];
             const rows = [...db.transactions]
                 .sort((a, b) => new Date(b.date) - new Date(a.date))
                 .map(t => {
@@ -732,7 +775,7 @@
                     const cardName = cardObj ? cardObj.name : '';
                     const descClean = `"${(t.desc || '').replace(/"/g, '""')}"`;
                     const valFormatted = t.amount.toFixed(2).replace('.', ',');
-                    return [t.date, tipoLabel, t.category || 'Outros', descClean, valFormatted, cardName].join(';');
+                    return [t.date, tipoLabel, t.category || 'Outros', t.payment || '', descClean, valFormatted, cardName].join(';');
                 });
             const csvContent = "\uFEFF" + [headers.join(';'), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -897,6 +940,8 @@
             if (isIncome) {
                 if (/sal[aá]rio|pagamento.*sal[aá]rio|proventos/.test(d)) return 'Salário';
                 if (/remunera[cç][aã]o|rendimento|aplica[cç][aã]o/.test(d)) return 'Investimentos';
+                if (/vale.*alimenta|vale.*refei|va\/vr/.test(d)) return 'Outros';
+                if (/13[ºo°]?\s*sal/.test(d)) return 'Salário';
                 return 'Outros';
             }
             if (/aplica[cç][aã]o|cdb|rdb|tesouro|poupan[cç]a/.test(d)) return 'Investimentos';
@@ -913,6 +958,18 @@
             if (/energia|sabesp|cemig|copel|conta de (luz|[aá]gua)|telefone|internet|vivo|claro|tim /.test(d)) return 'Moradia';
             if (/aluguel|condom[ií]nio|iptu/.test(d)) return 'Moradia';
             return 'Outros';
+        }
+
+        function guessPayment(descricao, detalhe) {
+            const d = ((descricao || '') + ' ' + (detalhe || '')).toLowerCase();
+            if (/pix/.test(d)) return 'Pix';
+            if (/cart[aã]o.*cr[eé]dito|compra.*cr[eé]dito/.test(d)) return 'Crédito';
+            if (/cart[aã]o.*d[eé]bito|compra.*d[eé]bito|deb mc|deb vc/.test(d)) return 'Débito';
+            if (/boleto/.test(d)) return 'Boleto';
+            if (/ted|doc|transfer[eê]ncia/.test(d)) return 'Transferência';
+            if (/dinheiro|esp[eé]cie/.test(d)) return 'Dinheiro';
+            if (/va\/vr|vale.*alimenta|vale.*refei/.test(d)) return 'VA/VR';
+            return '';
         }
 
         async function handleCSVImport(event) {
@@ -933,6 +990,7 @@
                 let creditIdx;
                 let debitIdx;
                 let typeIdx;
+                let paymentIdx;
                 for (let i = 0; i < rows.length; i++) {
                     const r = rows[i].map(normalizeCSVHeader);
                     const dateColumn = r.findIndex(c => c === 'data' || c === 'date' || c.includes('data lancamento') || c.includes('transaction date'));
@@ -968,6 +1026,7 @@
                 );
                 detailIdx = header.findIndex(c => c.includes('detalhe') || c.includes('complemento'));
                 typeIdx = header.findIndex(c => c === 'tipo' || c === 'natureza' || c === 'type');
+                paymentIdx = header.findIndex(c => c.includes('meio') || c.includes('pagamento') || c === 'payment' || c === 'forma');
 
                 if (dataIdx === -1 || (valueIdx === -1 && creditIdx === -1 && debitIdx === -1)) {
                     alert('O CSV não tem colunas de Data e/ou Valor reconhecíveis.');
@@ -995,6 +1054,7 @@
                     const descricao = (descIdx >= 0 && r[descIdx]) ? String(r[descIdx]).trim() : '';
                     const detalhe = (detailIdx >= 0 && r[detailIdx]) ? String(r[detailIdx]).trim() : '';
                     const typeField = (typeIdx >= 0 && r[typeIdx]) ? String(r[typeIdx]).toLowerCase() : '';
+                    const paymentField = (paymentIdx >= 0 && r[paymentIdx]) ? String(r[paymentIdx]).trim() : '';
 
                     let type;
                     if (typeField) {
@@ -1013,12 +1073,15 @@
 
                     if (!descricao && !detalhe) continue;
 
+                    const payment = paymentField || guessPayment(descricao, detalhe);
+
                     parsed.push({
                         date: dateISO,
                         description: combinedDesc,
                         amount: absValue,
                         type,
                         category: guessCategory(descricao, detalhe, type === 'income'),
+                        payment,
                         include: true,
                         isDuplicate: false
                     });
@@ -1078,6 +1141,7 @@
                 const disabled = r.isDuplicate ? 'disabled' : '';
                 const checked = r.include && !r.isDuplicate ? 'checked' : '';
                 const descSafe = r.description.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                const payOptions = ['', ...PAYMENT_METHODS].map(p => `<option value="${p}" ${p === r.payment ? 'selected' : ''}>${p || 'Sem meio'}</option>`).join('');
 
                 html += `<div class="preview-row" style="${r.isDuplicate ? 'opacity:0.45;' : ''}">
                     <input type="checkbox" ${checked} ${disabled} onchange="toggleCSVRow(${i}, this.checked)">
@@ -1091,6 +1155,9 @@
                         </div>
                         <select onchange="changeCSVCategory(${i}, this.value)" ${disabled}>
                             ${db.categories.map(c => `<option value="${c}" ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                        <select onchange="changeCSVPayment(${i}, this.value)" ${disabled}>
+                            ${payOptions}
                         </select>
                     </div>
                 </div>`;
@@ -1127,6 +1194,12 @@
             }
         }
 
+        function changeCSVPayment(i, payment) {
+            if (csvImportState && csvImportState.rows[i]) {
+                csvImportState.rows[i].payment = payment;
+            }
+        }
+
         function selectAllCSV(select) {
             if (!csvImportState) return;
             csvImportState.rows.forEach(r => { if (!r.isDuplicate) r.include = select; });
@@ -1157,6 +1230,7 @@
                     desc: r.description,
                     date: r.date,
                     category: r.category,
+                    payment: r.payment || '',
                     cardId: null
                 });
             });
