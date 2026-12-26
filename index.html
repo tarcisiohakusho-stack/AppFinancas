@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
-    <title>Finanças Pro v5.3</title>
+    <title>Finanças Pro v5.4</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -16,11 +16,24 @@
             --danger: #ef4444;
             --warning: #f59e0b;
             --border: #334155;
+            --header-h: 112px;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
-        header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px 8px 16px; }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            will-change: transform;
+        }
+        header.header-hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px 8px 16px; flex-wrap: wrap; }
         header h1 { font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
         .filter-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .filter-select, .month-filter { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 8px; border-radius: 8px; font-size: 0.85rem; }
@@ -28,7 +41,7 @@
         .top-nav { display: flex; width: 100%; background: var(--card); border-top: 1px solid var(--border); }
         .nav-item { flex: 1; color: var(--text-muted); padding: 10px 4px; font-size: 0.8rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border-bottom: 3px solid transparent; user-select: none; }
         .nav-icon { font-size: 1.2rem; }
-        .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+        .container { padding: 16px; max-width: 720px; margin: 0 auto; }
         .view { display: none; }
         #radio-home:checked ~ header label[for="radio-home"],
         #radio-cards:checked ~ header label[for="radio-cards"],
@@ -42,7 +55,7 @@
         #radio-settings:checked ~ .container #view-settings { display: block; }
         .js-warning { background: #7f1d1d; color: #fecaca; padding: 12px 16px; font-size: 0.85rem; border-bottom: 1px solid #ef4444; line-height: 1.4; }
         .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
         .card-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .big-number { font-size: 1.75rem; font-weight: 800; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -70,24 +83,68 @@
         .item-info span { font-size: 0.75rem; color: var(--text-muted); display: block; }
         .badge { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; color: var(--text-muted); margin-right: 4px; }
         .badge-payment { border-color: var(--primary); color: var(--primary); }
+        .badge-sub { border-color: var(--warning); color: var(--warning); }
         .item-actions { display: flex; align-items: center; gap: 4px; }
         .item-amount { font-weight: 700; text-align: right; font-size: 0.95rem; white-space: nowrap; }
         .icon-btn { background: none; border: none; font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 6px; }
         .edit-btn { color: var(--primary); }
         .delete-btn { color: var(--danger); font-size: 1.2rem; }
-        .progress-bg { background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+        .progress-bg { background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 6px 6px 0; }
         .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
         .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; font-size: 0.85rem; margin: 4px; }
         .cat-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; font-size: 1rem; padding: 0 4px; }
-        .preview-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
-        .preview-row:last-child { border-bottom: none; }
-        .preview-row input[type="checkbox"] { width: auto; margin: 0; padding: 0; }
-        .preview-desc { flex: 1; min-width: 0; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .preview-desc small { display: block; color: var(--text-muted); font-size: 0.7rem; }
-        .preview-right { text-align: right; font-size: 0.8rem; }
-        .preview-right select { padding: 4px; font-size: 0.72rem; width: auto; margin-top: 3px; }
         .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
         .filter-row select { width: auto; padding: 6px 8px; font-size: 0.8rem; }
+
+        /* Prévia da importação: empilhada na vertical, lado a lado na horizontal */
+        .preview-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .preview-row:last-child { border-bottom: none; }
+        .preview-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+        }
+        .preview-row input[type="checkbox"] { width: auto; margin: 3px 0 0 0; padding: 0; flex-shrink: 0; }
+        .preview-desc { flex: 1; min-width: 0; font-size: 0.9rem; line-height: 1.3; word-break: break-word; }
+        .preview-desc small { display: block; color: var(--text-muted); font-size: 0.72rem; margin-top: 2px; }
+        .preview-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-left: 26px;
+            flex-wrap: wrap;
+        }
+        .preview-amount { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+        .preview-selects { display: flex; gap: 6px; flex: 1; justify-content: flex-end; min-width: 180px; }
+        .preview-selects select { padding: 6px 8px; font-size: 0.78rem; width: auto; flex: 1; max-width: 160px; }
+
+        .sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; padding: 4px 0; }
+        .sub-row span:first-child { color: var(--text-muted); }
+
+        @media (orientation: landscape) {
+            .preview-row {
+                flex-direction: row;
+                align-items: center;
+            }
+            .preview-top { flex: 1; align-items: center; }
+            .preview-row input[type="checkbox"] { margin: 0; }
+            .preview-bottom {
+                padding-left: 0;
+                flex-wrap: nowrap;
+                justify-content: flex-end;
+                width: auto;
+            }
+            .preview-selects { min-width: 240px; }
+            .container { max-width: 960px; }
+        }
     </style>
 </head>
 <body>
@@ -101,7 +158,7 @@
         ⚠️ <strong>Atenção:</strong> Você abriu este arquivo pelo Visualizador de HTML do Android. Toque nos <strong>3 pontinhos (⋮)</strong> e escolha <strong>"Abrir no navegador" / "Chrome"</strong>.
     </div>
 
-    <header>
+    <header id="app-header">
         <div class="header-top">
             <h1>Finanças Pro</h1>
             <div class="filter-controls">
@@ -184,26 +241,32 @@
                     <div class="grid-2">
                         <div class="form-group">
                             <label>Categoria</label>
-                            <select id="tx-category"></select>
+                            <select id="tx-category" onchange="populateSubcategorySelect()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subcategoria</label>
+                            <select id="tx-subcategory"></select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Meio de Pagamento</label>
+                            <select id="tx-payment">
+                                <option value="">Não informado</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Débito">Débito</option>
+                                <option value="Crédito">Crédito</option>
+                                <option value="Pix">Pix</option>
+                                <option value="Boleto">Boleto</option>
+                                <option value="Transferência">Transferência</option>
+                                <option value="VA/VR">VA/VR (Vale Alimentação/Refeição)</option>
+                                <option value="Outros">Outros</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Data</label>
                             <input type="date" id="tx-date" required>
                         </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Meio de Pagamento</label>
-                        <select id="tx-payment">
-                            <option value="">Não informado</option>
-                            <option value="Dinheiro">Dinheiro</option>
-                            <option value="Débito">Débito</option>
-                            <option value="Crédito">Crédito</option>
-                            <option value="Pix">Pix</option>
-                            <option value="Boleto">Boleto</option>
-                            <option value="Transferência">Transferência</option>
-                            <option value="VA/VR">VA/VR (Vale Alimentação/Refeição)</option>
-                            <option value="Outros">Outros</option>
-                        </select>
                     </div>
                     <div class="form-group">
                         <label>Descrição</label>
@@ -301,7 +364,7 @@
             </div>
 
             <div class="card">
-                <div class="card-title" style="margin-bottom:10px;">Gerenciar Categorias</div>
+                <div class="card-title" style="margin-bottom:10px;">Gerenciar Categorias & Subcategorias</div>
                 <form onsubmit="addCategory(event)" style="display:flex; gap:8px; margin-bottom:12px;">
                     <input type="text" id="new-cat-name" placeholder="Nova categoria (ex: Pets)" required>
                     <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Adicionar</button>
@@ -332,13 +395,27 @@
             'Saúde', 'Assinaturas', 'Compras', 'Salário', 'Investimentos', 'Outros'
         ];
 
+        const DEFAULT_SUBCATEGORIES = {
+            'Alimentação': ['Supermercado', 'Feira / Sacolão', 'Padaria', 'Restaurante'],
+            'Moradia': ['Prestação / Aluguel', 'Condomínio', 'Consumo de água', 'Luz', 'Internet'],
+            'Transporte': ['Ônibus / Metrô', 'Taxi / Uber', 'Combustível'],
+            'Lazer': ['Cinema / Teatro / Shows', 'Livros / Revistas', 'Restaurante', 'Viagens'],
+            'Saúde': ['Plano de Saúde', 'Medicamentos', 'Dentista'],
+            'Assinaturas': ['Streaming', 'Música', 'Softwares'],
+            'Compras': ['Vestuário / Calçados', 'Presentes', 'Eletrônicos'],
+            'Salário': ['Salário Líquido', 'Vale Alimentação', 'Vale Refeição', '13º Salário'],
+            'Investimentos': ['Investimentos 1', 'Investimentos 2', 'CDB / RDB', 'Tesouro Direto'],
+            'Outros': ['Pix', 'Transferência', 'Diversos']
+        };
+
         const PAYMENT_METHODS = ['Dinheiro', 'Débito', 'Crédito', 'Pix', 'Boleto', 'Transferência', 'VA/VR', 'Outros'];
 
         let db = {
             transactions: [],
             cards: [],
             goals: [],
-            categories: [...DEFAULT_CATEGORIES]
+            categories: [...DEFAULT_CATEGORIES],
+            subcategories: JSON.parse(JSON.stringify(DEFAULT_SUBCATEGORIES))
         };
 
         try {
@@ -350,7 +427,21 @@
                 db.categories = (Array.isArray(saved.categories) && saved.categories.length > 0) 
                     ? saved.categories 
                     : [...DEFAULT_CATEGORIES];
-                if (!db.categories.includes('Outros')) db.categories.push('Outros');
+                if (saved.subcategories && typeof saved.subcategories === 'object') {
+                    db.subcategories = saved.subcategories;
+                } else {
+                    db.subcategories = {};
+                }
+                // Migração suave: garante que toda categoria tenha uma lista de subcategorias
+                db.categories.forEach(c => {
+                    if (!Array.isArray(db.subcategories[c])) {
+                        db.subcategories[c] = DEFAULT_SUBCATEGORIES[c] ? [...DEFAULT_SUBCATEGORIES[c]] : [];
+                    }
+                });
+                if (!db.categories.includes('Outros')) {
+                    db.categories.push('Outros');
+                    if (!Array.isArray(db.subcategories['Outros'])) db.subcategories['Outros'] = [];
+                }
             }
         } catch (err) {}
 
@@ -367,7 +458,55 @@
             document.getElementById('globalMonth').value = `${yyyy}-${mm}`;
             document.getElementById('tx-date').value = `${yyyy}-${mm}-${dd}`;
             populateYearSelect();
+            populateSubcategorySelect();
+            initHeaderAutoHide();
             renderAll();
+        }
+
+        /* ============================================================
+           HEADER AUTO-HIDE AO ROLAR (mobile + horizontal)
+           ============================================================ */
+        function initHeaderAutoHide() {
+            const header = document.getElementById('app-header');
+            let lastScrollY = window.scrollY;
+            let ticking = false;
+
+            function onScroll() {
+                if (ticking) return;
+                ticking = true;
+                window.requestAnimationFrame(() => {
+                    const currentY = window.scrollY;
+                    const diff = currentY - lastScrollY;
+
+                    // Não esconde se estiver no topo
+                    if (currentY < 60) {
+                        header.classList.remove('header-hidden');
+                    } else if (diff > 6 && currentY > 80) {
+                        // Rolando para baixo -> esconde
+                        header.classList.add('header-hidden');
+                    } else if (diff < -6) {
+                        // Rolando para cima -> mostra
+                        header.classList.remove('header-hidden');
+                    }
+                    lastScrollY = currentY;
+                    ticking = false;
+                });
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            // Ao mudar para paisagem ou redimensionar, mostra o header novamente
+            window.addEventListener('resize', () => {
+                header.classList.remove('header-hidden');
+                lastScrollY = window.scrollY;
+            });
+
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => {
+                    header.classList.remove('header-hidden');
+                    lastScrollY = window.scrollY;
+                }, 150);
+            });
         }
 
         function populateYearSelect() {
@@ -381,6 +520,19 @@
             const prevVal = yearSelect.value || currentYear;
             yearSelect.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
             yearSelect.value = sortedYears.includes(parseInt(prevVal)) ? prevVal : currentYear;
+        }
+
+        function populateSubcategorySelect(preselect) {
+            const catSelect = document.getElementById('tx-category');
+            const subSelect = document.getElementById('tx-subcategory');
+            if (!catSelect || !subSelect) return;
+            const cat = catSelect.value;
+            const list = (db.subcategories && Array.isArray(db.subcategories[cat])) ? db.subcategories[cat] : [];
+            subSelect.innerHTML = '<option value="">(Sem subcategoria)</option>' + 
+                list.map(s => `<option value="${s}">${String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`).join('');
+            if (preselect && list.includes(preselect)) {
+                subSelect.value = preselect;
+            }
         }
 
         function handleFilterModeChange() {
@@ -434,11 +586,35 @@
             const name = input.value.trim();
             if (name && !db.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
                 db.categories.push(name);
+                if (!Array.isArray(db.subcategories[name])) db.subcategories[name] = [];
                 input.value = '';
                 saveDB();
             } else {
                 alert('Categoria já existe ou nome inválido.');
             }
+        }
+
+        function addSubcategory(catName) {
+            const name = prompt(`Nova subcategoria para "${catName}":`);
+            if (!name) return;
+            const clean = name.trim();
+            if (!clean) return;
+            if (!Array.isArray(db.subcategories[catName])) db.subcategories[catName] = [];
+            if (db.subcategories[catName].some(s => s.toLowerCase() === clean.toLowerCase())) {
+                alert('Subcategoria já existe.');
+                return;
+            }
+            db.subcategories[catName].push(clean);
+            saveDB();
+        }
+
+        function deleteSubcategory(catName, subName) {
+            if (!Array.isArray(db.subcategories[catName])) return;
+            db.subcategories[catName] = db.subcategories[catName].filter(s => s !== subName);
+            db.transactions.forEach(t => {
+                if (t.category === catName && t.subcategory === subName) t.subcategory = '';
+            });
+            saveDB();
         }
 
         function deleteCategory(name) {
@@ -452,8 +628,12 @@
                 : `Remover a categoria "${name}"?`;
             if (confirm(msg)) {
                 db.categories = db.categories.filter(c => c !== name);
+                delete db.subcategories[name];
                 if (!db.categories.includes('Outros')) db.categories.push('Outros');
-                db.transactions.forEach(t => { if (t.category === name) t.category = 'Outros'; });
+                if (!Array.isArray(db.subcategories['Outros'])) db.subcategories['Outros'] = [];
+                db.transactions.forEach(t => {
+                    if (t.category === name) { t.category = 'Outros'; t.subcategory = ''; }
+                });
                 saveDB();
             }
         }
@@ -474,6 +654,7 @@
             const desc = document.getElementById('tx-desc').value.trim();
             const date = document.getElementById('tx-date').value;
             const category = document.getElementById('tx-category').value;
+            const subcategory = document.getElementById('tx-subcategory').value;
             const payment = document.getElementById('tx-payment').value;
             const cardId = type === 'credit' ? document.getElementById('tx-card').value : null;
             const installments = type === 'credit' ? Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1) : 1;
@@ -484,7 +665,7 @@
             if (editId) {
                 const idx = db.transactions.findIndex(t => t.id == editId);
                 if (idx !== -1) {
-                    db.transactions[idx] = { ...db.transactions[idx], type, amount, desc, date, category, payment, cardId };
+                    db.transactions[idx] = { ...db.transactions[idx], type, amount, desc, date, category, subcategory, payment, cardId };
                 }
                 cancelEdit();
             } else {
@@ -497,11 +678,11 @@
                         db.transactions.push({
                             id: groupId + i, groupId, type, amount: finalVal,
                             desc: `${desc} (${i + 1}/${installments})`,
-                            date: addMonthsToDate(date, i), category, payment, cardId
+                            date: addMonthsToDate(date, i), category, subcategory, payment, cardId
                         });
                     }
                 } else {
-                    db.transactions.push({ id: Date.now(), type, amount, desc, date, category, payment, cardId });
+                    db.transactions.push({ id: Date.now(), type, amount, desc, date, category, subcategory, payment, cardId });
                 }
                 document.getElementById('tx-amount').value = '';
                 document.getElementById('tx-desc').value = '';
@@ -525,6 +706,7 @@
             const catSel = document.getElementById('tx-category');
             if (tx.category && db.categories.includes(tx.category)) catSel.value = tx.category;
             else if (tx.category) catSel.value = db.categories.includes('Outros') ? 'Outros' : db.categories[0];
+            populateSubcategorySelect(tx.subcategory || '');
 
             if (tx.cardId) {
                 const cardSel = document.getElementById('tx-card');
@@ -546,6 +728,7 @@
             const today = new Date();
             document.getElementById('tx-date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
             toggleCreditFields();
+            populateSubcategorySelect();
             document.getElementById('form-title').innerText = 'Novo Lançamento';
             document.getElementById('cancel-edit-btn').style.display = 'none';
             const btn = document.getElementById('submit-tx-btn');
@@ -613,16 +796,27 @@
             const currentCat = catSelect.value;
             catSelect.innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
             if (db.categories.includes(currentCat)) catSelect.value = currentCat;
+            populateSubcategorySelect(document.getElementById('tx-subcategory').value);
 
             const catManager = document.getElementById('categories-manager');
             catManager.innerHTML = db.categories.map(c => {
                 const safe = String(c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const attr = String(c).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-                return `<span class="cat-chip">${safe}<button type="button" data-cat="${attr}" onclick="deleteCategory(this.dataset.cat)">×</button></span>`;
+                const subs = Array.isArray(db.subcategories[c]) ? db.subcategories[c] : [];
+                const subsHtml = subs.map(s => {
+                    const sSafe = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `<span class="badge" style="margin:2px;">${sSafe} <button type="button" data-cat="${attr}" data-sub="${String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}" onclick="deleteSubcategory(this.dataset.cat, this.dataset.sub)" style="background:none;border:none;color:var(--danger);cursor:pointer;">×</button></span>`;
+                }).join('');
+                return `<div style="margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+                    <span class="cat-chip">${safe}<button type="button" data-cat="${attr}" onclick="deleteCategory(this.dataset.cat)">×</button></span>
+                    <button type="button" class="btn btn-outline btn-sm" style="margin:4px;" data-cat="${attr}" onclick="addSubcategory(this.dataset.cat)">+ Subcategoria</button>
+                    <div style="margin-top:4px;">${subsHtml || '<span style="font-size:0.72rem;color:var(--text-muted);">Sem subcategorias</span>'}</div>
+                </div>`;
             }).join('');
 
             let income = 0, expense = 0, credit = 0;
             const catTotals = {};
+            const catSubTotals = {};
             filteredTxs.forEach(t => {
                 if (t.type === 'income') income += t.amount;
                 if (t.type === 'expense') expense += t.amount;
@@ -630,6 +824,9 @@
                 if (t.type === 'expense' || t.type === 'credit') {
                     const cat = t.category || 'Outros';
                     catTotals[cat] = (catTotals[cat] || 0) + t.amount;
+                    if (!catSubTotals[cat]) catSubTotals[cat] = {};
+                    const sub = t.subcategory || '(Sem subcategoria)';
+                    catSubTotals[cat][sub] = (catSubTotals[cat][sub] || 0) + t.amount;
                 }
             });
 
@@ -654,12 +851,19 @@
                 catBreakdown.innerHTML = sortedCats.map(([cat, val]) => {
                     const pct = totalSpent > 0 ? (val / totalSpent) * 100 : 0;
                     const safe = String(cat).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                    return `<div style="margin-bottom: 10px;">
+                    const subs = catSubTotals[cat] || {};
+                    const sortedSubs = Object.entries(subs).sort((a,b) => b[1] - a[1]);
+                    const subsHtml = sortedSubs.map(([sub, sval]) => {
+                        const sSafe = String(sub).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                        return `<div class="sub-row"><span>↳ ${sSafe}</span><span>${formatMoney(sval)}</span></div>`;
+                    }).join('');
+                    return `<div style="margin-bottom: 12px;">
                         <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
                             <span>${safe}</span>
                             <span><strong>${formatMoney(val)}</strong> <span style="color:var(--text-muted)">(${pct.toFixed(0)}%)</span></span>
                         </div>
                         <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                        ${subsHtml ? `<div style="margin-top:4px;">${subsHtml}</div>` : ''}
                     </div>`;
                 }).join('');
             }
@@ -677,12 +881,13 @@
                     const cardObj = isCred ? db.cards.find(c => c.id === t.cardId) : null;
                     const cardName = cardObj ? cardObj.name : (isCred ? 'Cartão' : '');
                     const catBadge = t.category ? `<span class="badge">${String(t.category).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
+                    const subBadge = t.subcategory ? `<span class="badge badge-sub">${String(t.subcategory).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
                     const payBadge = t.payment ? `<span class="badge badge-payment">${String(t.payment).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>` : '';
                     const descSafe = String(t.desc || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                     return `<div class="list-item">
                         <div class="item-info">
                             <h4>${descSafe}</h4>
-                            <span>${catBadge}${payBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
+                            <span>${catBadge}${subBadge}${payBadge}${t.date.split('-').reverse().join('/')} ${isCred ? `• 💳 ${cardName}` : ''}</span>
                         </div>
                         <div class="item-actions">
                             <div class="item-amount ${isInc ? 'text-success' : (isCred ? 'text-warning' : 'text-danger')}">
@@ -766,7 +971,7 @@
 
         function exportCSV() {
             if (!db.transactions.length) { alert('Não há lançamentos para exportar.'); return; }
-            const headers = ['Data', 'Tipo', 'Categoria', 'Meio de Pagamento', 'Descricao', 'Valor', 'Cartao'];
+            const headers = ['Data', 'Tipo', 'Categoria', 'Subcategoria', 'Meio de Pagamento', 'Descricao', 'Valor', 'Cartao'];
             const rows = [...db.transactions]
                 .sort((a, b) => new Date(b.date) - new Date(a.date))
                 .map(t => {
@@ -775,7 +980,7 @@
                     const cardName = cardObj ? cardObj.name : '';
                     const descClean = `"${(t.desc || '').replace(/"/g, '""')}"`;
                     const valFormatted = t.amount.toFixed(2).replace('.', ',');
-                    return [t.date, tipoLabel, t.category || 'Outros', t.payment || '', descClean, valFormatted, cardName].join(';');
+                    return [t.date, tipoLabel, t.category || 'Outros', t.subcategory || '', t.payment || '', descClean, valFormatted, cardName].join(';');
                 });
             const csvContent = "\uFEFF" + [headers.join(';'), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -810,6 +1015,14 @@
                             imported.categories = [...DEFAULT_CATEGORIES];
                         }
                         if (!imported.categories.includes('Outros')) imported.categories.push('Outros');
+                        if (!imported.subcategories || typeof imported.subcategories !== 'object') {
+                            imported.subcategories = {};
+                        }
+                        imported.categories.forEach(c => {
+                            if (!Array.isArray(imported.subcategories[c])) {
+                                imported.subcategories[c] = DEFAULT_SUBCATEGORIES[c] ? [...DEFAULT_SUBCATEGORIES[c]] : [];
+                            }
+                        });
                         db = imported;
                         populateYearSelect();
                         saveDB();
@@ -935,29 +1148,34 @@
                 .replace(/[^a-z0-9]+/g, ' ');
         }
 
-        function guessCategory(descricao, detalhe, isIncome) {
+        function guessCategoryAndSub(descricao, detalhe, isIncome) {
             const d = ((descricao || '') + ' ' + (detalhe || '')).toLowerCase();
             if (isIncome) {
-                if (/sal[aá]rio|pagamento.*sal[aá]rio|proventos/.test(d)) return 'Salário';
-                if (/remunera[cç][aã]o|rendimento|aplica[cç][aã]o/.test(d)) return 'Investimentos';
-                if (/vale.*alimenta|vale.*refei|va\/vr/.test(d)) return 'Outros';
-                if (/13[ºo°]?\s*sal/.test(d)) return 'Salário';
-                return 'Outros';
+                if (/sal[aá]rio|pagamento.*sal[aá]rio|proventos/.test(d)) return { cat: 'Salário', sub: 'Salário Líquido' };
+                if (/remunera[cç][aã]o|rendimento|aplica[cç][aã]o/.test(d)) return { cat: 'Investimentos', sub: '' };
+                if (/vale.*alimenta|va\/vr/.test(d)) return { cat: 'Outros', sub: '' };
+                if (/13[ºo°]?\s*sal/.test(d)) return { cat: 'Salário', sub: '13º Salário' };
+                return { cat: 'Outros', sub: '' };
             }
-            if (/aplica[cç][aã]o|cdb|rdb|tesouro|poupan[cç]a/.test(d)) return 'Investimentos';
+            if (/aplica[cç][aã]o|cdb|rdb|tesouro|poupan[cç]a/.test(d)) return { cat: 'Investimentos', sub: 'CDB / RDB' };
             if (/compra.*cart[aã]o|compra.*d[eé]bito|compra.*cr[eé]dito/.test(d)) {
-                if (/mercado|supermercado|padaria|restaurante|lanchonete|ifood|rappi|acougue|hortifruti|feira/.test(d)) return 'Alimentação';
-                if (/farm[aá]cia|drogaria|drogasil|ultrafarma/.test(d)) return 'Saúde';
-                if (/posto|combust[ií]vel|gasolina|etanol|shell|ipiranga|petrobras/.test(d)) return 'Transporte';
-                if (/uber|99|taxi|t[aá]xi|cabify/.test(d)) return 'Transporte';
-                if (/netflix|spotify|amazon prime|disney|hbo|youtube premium|globoplay/.test(d)) return 'Assinaturas';
-                return 'Compras';
+                if (/mercado|supermercado|padaria|restaurante|lanchonete|ifood|rappi|acougue|hortifruti|feira/.test(d)) {
+                    if (/padaria/.test(d)) return { cat: 'Alimentação', sub: 'Padaria' };
+                    if (/restaurante|lanchonete|ifood|rappi/.test(d)) return { cat: 'Alimentação', sub: 'Restaurante' };
+                    if (/feira|sacolao|hortifruti/.test(d)) return { cat: 'Alimentação', sub: 'Feira / Sacolão' };
+                    return { cat: 'Alimentação', sub: 'Supermercado' };
+                }
+                if (/farm[aá]cia|drogaria|drogasil|ultrafarma/.test(d)) return { cat: 'Saúde', sub: 'Medicamentos' };
+                if (/posto|combust[ií]vel|gasolina|etanol|shell|ipiranga|petrobras/.test(d)) return { cat: 'Transporte', sub: 'Combustível' };
+                if (/uber|99|taxi|t[aá]xi|cabify/.test(d)) return { cat: 'Transporte', sub: 'Taxi / Uber' };
+                if (/netflix|spotify|amazon prime|disney|hbo|youtube premium|globoplay/.test(d)) return { cat: 'Assinaturas', sub: 'Streaming' };
+                return { cat: 'Compras', sub: '' };
             }
-            if (/pix enviado|ted enviada|doc enviado|transfer[eê]ncia enviada/.test(d)) return 'Outros';
-            if (/pagamento.*cart[aã]o.*cr[eé]dito|pagamento.*fatura/.test(d)) return 'Outros';
-            if (/energia|sabesp|cemig|copel|conta de (luz|[aá]gua)|telefone|internet|vivo|claro|tim /.test(d)) return 'Moradia';
-            if (/aluguel|condom[ií]nio|iptu/.test(d)) return 'Moradia';
-            return 'Outros';
+            if (/pix enviado|ted enviada|doc enviado|transfer[eê]ncia enviada/.test(d)) return { cat: 'Outros', sub: 'Pix' };
+            if (/pagamento.*cart[aã]o.*cr[eé]dito|pagamento.*fatura/.test(d)) return { cat: 'Outros', sub: '' };
+            if (/energia|sabesp|cemig|copel|conta de (luz|[aá]gua)|telefone|internet|vivo|claro|tim /.test(d)) return { cat: 'Moradia', sub: 'Luz' };
+            if (/aluguel|condom[ií]nio|iptu/.test(d)) return { cat: 'Moradia', sub: 'Prestação / Aluguel' };
+            return { cat: 'Outros', sub: '' };
         }
 
         function guessPayment(descricao, detalhe) {
@@ -1074,13 +1292,15 @@
                     if (!descricao && !detalhe) continue;
 
                     const payment = paymentField || guessPayment(descricao, detalhe);
+                    const guessed = guessCategoryAndSub(descricao, detalhe, type === 'income');
 
                     parsed.push({
                         date: dateISO,
                         description: combinedDesc,
                         amount: absValue,
                         type,
-                        category: guessCategory(descricao, detalhe, type === 'income'),
+                        category: guessed.cat,
+                        subcategory: guessed.sub,
                         payment,
                         include: true,
                         isDuplicate: false
@@ -1133,7 +1353,7 @@
                     <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="selectAllCSV(true)">Selecionar todas</button>
                     <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="selectAllCSV(false)">Desmarcar todas</button>
                 </div>
-                <div style="max-height:380px; overflow-y:auto; margin-bottom:10px; border:1px solid var(--border); border-radius:8px; padding:0 8px;">`;
+                <div style="max-height:420px; overflow-y:auto; margin-bottom:10px; border:1px solid var(--border); border-radius:8px; padding:0 10px;">`;
 
             rows.forEach((r, i) => {
                 const typeColor = r.type === 'income' ? 'text-success' : 'text-danger';
@@ -1141,24 +1361,35 @@
                 const disabled = r.isDuplicate ? 'disabled' : '';
                 const checked = r.include && !r.isDuplicate ? 'checked' : '';
                 const descSafe = r.description.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                const catList = db.categories;
+                const subList = (db.subcategories && Array.isArray(db.subcategories[r.category])) ? db.subcategories[r.category] : [];
+                const catOptions = catList.map(c => `<option value="${c}" ${c === r.category ? 'selected' : ''}>${c}</option>`).join('');
+                const subOptions = '<option value="">(Sem sub)</option>' + subList.map(s => `<option value="${s}" ${s === r.subcategory ? 'selected' : ''}>${String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`).join('');
                 const payOptions = ['', ...PAYMENT_METHODS].map(p => `<option value="${p}" ${p === r.payment ? 'selected' : ''}>${p || 'Sem meio'}</option>`).join('');
 
                 html += `<div class="preview-row" style="${r.isDuplicate ? 'opacity:0.45;' : ''}">
-                    <input type="checkbox" ${checked} ${disabled} onchange="toggleCSVRow(${i}, this.checked)">
-                    <div class="preview-desc">
-                        ${descSafe}
-                        <small>${r.date.split('-').reverse().join('/')} ${dupBadge}</small>
+                    <div class="preview-top">
+                        <input type="checkbox" ${checked} ${disabled} onchange="toggleCSVRow(${i}, this.checked)">
+                        <div class="preview-desc">
+                            ${descSafe}
+                            <small>${r.date.split('-').reverse().join('/')} ${dupBadge}</small>
+                        </div>
                     </div>
-                    <div class="preview-right">
-                        <div class="${typeColor}" style="font-weight:700;">
+                    <div class="preview-bottom">
+                        <div class="preview-amount ${typeColor}">
                             ${r.type === 'income' ? '+' : '-'} ${formatMoney(r.amount)}
                         </div>
-                        <select onchange="changeCSVCategory(${i}, this.value)" ${disabled}>
-                            ${db.categories.map(c => `<option value="${c}" ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}
-                        </select>
-                        <select onchange="changeCSVPayment(${i}, this.value)" ${disabled}>
-                            ${payOptions}
-                        </select>
+                        <div class="preview-selects">
+                            <select onchange="changeCSVCategory(${i}, this.value)" ${disabled}>
+                                ${catOptions}
+                            </select>
+                            <select onchange="changeCSVSubcategory(${i}, this.value)" ${disabled}>
+                                ${subOptions}
+                            </select>
+                            <select onchange="changeCSVPayment(${i}, this.value)" ${disabled}>
+                                ${payOptions}
+                            </select>
+                        </div>
                     </div>
                 </div>`;
             });
@@ -1191,6 +1422,15 @@
         function changeCSVCategory(i, cat) {
             if (csvImportState && csvImportState.rows[i]) {
                 csvImportState.rows[i].category = cat;
+                const subs = (db.subcategories && Array.isArray(db.subcategories[cat])) ? db.subcategories[cat] : [];
+                csvImportState.rows[i].subcategory = subs.length ? subs[0] : '';
+                renderCSVPreview();
+            }
+        }
+
+        function changeCSVSubcategory(i, sub) {
+            if (csvImportState && csvImportState.rows[i]) {
+                csvImportState.rows[i].subcategory = sub;
             }
         }
 
@@ -1230,6 +1470,7 @@
                     desc: r.description,
                     date: r.date,
                     category: r.category,
+                    subcategory: r.subcategory || '',
                     payment: r.payment || '',
                     cardId: null
                 });
